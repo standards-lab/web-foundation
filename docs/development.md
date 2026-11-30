@@ -56,7 +56,8 @@ The check lints with ESLint, Prettier, shellcheck, actionlint, and the pinned ma
 lint-context and lint-references. actionlint also runs the pinned shellcheck on each workflow's
 `run:` blocks. [lint.md](lint.md) gives the ESLint rules, and [testing.md](testing.md) explains why
 the tests measure as they do. CI runs `mise run install` and the check on each pull request to main
-and each push to it.
+and each push to it, first allowing unprivileged user namespaces, which the Ubuntu runner refuses
+and the browser tier's network namespace needs.
 
 `mise-tasks/check` runs the step scripts in `scripts/check/` in turn (the linters, the source
 type-check, the build, then the steps that read `dist/`) and stops at the first that fails. Under

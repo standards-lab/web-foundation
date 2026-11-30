@@ -17,6 +17,9 @@ why they are built as they are.
   `test/browser/support/` returns plain JSON for `evaluate()`, and its constants are read on Node
   too. Keys are pressed as real keys through the DevTools Protocol, and `:hover` and
   `:focus-visible` are forced through it, so a reading takes the page as it is.
+  The browser runs in a network namespace of its own, so the machine needs util-linux's
+  `unshare`, iproute2's `ip`, and unprivileged user namespaces, as web-tooling's
+  [README](https://github.com/standards-lab/web-tooling#readme) gives for `launch()`.
 - `declarations.test.ts` runs the check's own tsc, mise's TypeScript-Go pin, not the typescript
   package in `node_modules`. `tsconfig.json` leaves `skipLibCheck` off: with it on, tsc would skip
   every `.d.ts`, and the runtime-code errors with them. Every error tsc reports must fall in the

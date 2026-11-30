@@ -17,6 +17,11 @@ All notable changes to `@standards-lab/web-foundation` are documented here. The 
   lists `.agent/state/` in place of `.claude/briefs/`, and the tools check `.agent/`.
 - The demo pages are the example pages: `demo/` is `examples/`, `mise run demo` is
   `mise run examples`, and their stylesheet is `examples/examples.css`, in the `examples` layer.
+- The browser tier takes web-tooling 0.2.0, whose `launch()` runs the browser in a network
+  namespace of its own, so a link or address change on the machine no longer aborts a page's
+  loopback requests and fails the tier with "Failed to fetch dynamically imported module". The
+  machine running the browser tier now needs `unshare`, `ip`, and unprivileged user namespaces,
+  and CI and the release's check allow them, in a step before the check, on the Ubuntu runner.
 
 ## [0.4.0] - 2026-11-19
 
