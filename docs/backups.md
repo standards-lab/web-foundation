@@ -1,7 +1,7 @@
 # The specimen's backups
 
-Each built-in color profile has a backup in `demo/backups/`, the palette that stands in should the
-profile be dropped; `demo/specimen.html` shows each beside its profile. A backup is a demo sheet,
+Each built-in color profile has a backup in `examples/backups/`, the palette that stands in should the
+profile be dropped; `examples/specimen.html` shows each beside its profile. A backup is an example sheet,
 not a profile: not under `src/`, not in the package, and not registered. Each is one
 zero-specificity block in `foundation.tokens.color`, applied by its `data-palette`, declaring the
 sixteen color tokens as `light-dark()` pairs. Each section below gives a backup's upstream and how

@@ -53,7 +53,7 @@ const typeOnlyDeclarations = {
 };
 
 export default defineConfig([
-  { ignores: ["dist/"] },
+  { ignores: ["dist/", ".agent/state/"] },
   { files: code, extends: [js.configs.recommended, tseslint.configs.recommended] },
   {
     files: code,
@@ -75,7 +75,7 @@ export default defineConfig([
   { files: code, languageOptions: { globals: globals.browser } },
   { files: code, rules: { "no-restricted-syntax": ["error", ...cssImports] } },
   {
-    files: ["test/**/*.js", "test/**/*.ts", "scripts/**"],
+    files: ["test/**/*.js", "test/**/*.ts", "scripts/**", ".agent/**"],
     languageOptions: { globals: globals.node },
   },
   {

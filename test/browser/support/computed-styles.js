@@ -1,4 +1,4 @@
-// The tools cases' in-page half, imported into demo/tools.html: readings of every element's computed
+// The tools cases' in-page half, imported into examples/tools.html: readings of every element's computed
 // style, as plain JSON for evaluate(); differences() also runs on node.
 // See docs/testing.md
 

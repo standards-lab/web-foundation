@@ -1,0 +1,25 @@
+/* From EdenEast/nightfox.nvim (v3.10.0): lua/nightfox/palette/dayfox.lua and nightfox.lua; MIT, James Simpson. */
+/* examples/backups/nightfox.css: the backup the specimen page shows beside everforest, data-palette="nightfox"; an example sheet, not a profile. */
+
+@layer foundation.tokens.color {
+  :where([data-palette="nightfox"]) {
+    --bg: light-dark(#f6f2ee, #192330);
+    --bg-1: light-dark(#dbd1dd, #212e3f);
+    --bg-2: light-dark(#d3c7bb, #29394f);
+    --border: light-dark(#e4dcd4, #131a24);
+    --border-2: light-dark(#aab0ad, #39506d);
+
+    --fg: light-dark(#3d2b5a, #cdcecf);
+    --fg-2: light-dark(#643f61, #aeafb0);
+    --fg-3: light-dark(#824d5b, #71839b);
+
+    --red: light-dark(#a5222f, #c94f6d);
+    --orange: light-dark(#955f61, #f4a261);
+    --yellow: light-dark(#ac5402, #dbc074);
+    --green: light-dark(#396847, #81b29a);
+    --cyan: light-dark(#287980, #63cdcf);
+    --blue: light-dark(#2848a9, #719cd6);
+    --purple: light-dark(#6e33ce, #9d79d6);
+    --magenta: light-dark(#a440b5, #d67ad2);
+  }
+}

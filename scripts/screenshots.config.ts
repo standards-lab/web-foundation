@@ -114,12 +114,12 @@ const layoutStates = (name: string, caption: string, full: boolean): DescribedSt
 
 const description: Description = {
   pages: [
-    { name: "tools", caption: "the tools page", path: "demo/tools.html" },
-    { name: "hooks", caption: "the color hooks", path: "demo/hooks.html" },
+    { name: "tools", caption: "the tools page", path: "examples/tools.html" },
+    { name: "hooks", caption: "the color hooks", path: "examples/hooks.html" },
     {
       name: "utilities",
       caption: "the utilities",
-      path: "demo/utilities.html",
+      path: "examples/utilities.html",
       states: [
         {
           name: "utilities",
@@ -138,26 +138,26 @@ const description: Description = {
     {
       name: "dialogs",
       caption: "the glyph buttons and dialogs",
-      path: "demo/dialogs.html",
+      path: "examples/dialogs.html",
       states: [...dialogStates("390px", 390), ...dialogStates("wide", 1280)],
     },
     {
       name: "app",
       caption: "the application page",
-      path: "demo/app.html",
+      path: "examples/app.html",
       states: layoutStates("app", "the application page", false),
     },
     {
       name: "prose",
       caption: "the reading page",
-      path: "demo/prose.html",
+      path: "examples/prose.html",
       states: layoutStates("prose", "the reading page", true),
     },
-    { name: "format", caption: "the formatters", path: "demo/format.html" },
+    { name: "format", caption: "the formatters", path: "examples/format.html" },
     {
       name: "specimen",
       caption: "the color specimen",
-      path: "demo/specimen.html",
+      path: "examples/specimen.html",
       states: [
         {
           name: "specimen",

@@ -307,13 +307,13 @@ describe("preferences: units and extensions", () => {
   }
 });
 
-describe("preferences: demo/theme.html", () => {
-  const demo = () => `${server.origin}/demo/theme.html`;
+describe("preferences: examples/theme.html", () => {
+  const example = () => `${server.origin}/examples/theme.html`;
 
   test("its controls apply and save the choice, which survives a reload and syncs to a second tab", async () => {
     await seed(null);
-    const page = await open(demo());
-    const other = await open(demo());
+    const page = await open(example());
+    const other = await open(example());
     await choose(page, "color", "github");
     await choose(page, "scheme", "dark");
     assert.deepEqual(await rooted(page), {
@@ -333,15 +333,15 @@ describe("preferences: demo/theme.html", () => {
       await other.evaluate(`document.querySelector("select[name=color]").value`),
       "github",
     );
-    await page.goto(demo());
+    await page.goto(example());
     assert.equal((await rooted(page))["data-palette"], "github");
   });
 });
 
-describe("preferences: demo/unit.html", () => {
+describe("preferences: examples/unit.html", () => {
   test("its controls list the lean defaults and the GitHub unit, and apply github", async () => {
     await seed(null);
-    const page = await open(`${server.origin}/demo/unit.html`);
+    const page = await open(`${server.origin}/examples/unit.html`);
     const options = await page.evaluate(`Object.fromEntries([...document.querySelectorAll(
       "form[data-choice] select")].map((select) => [select.name,
       [...select.options].map((option) => option.value)]))`);

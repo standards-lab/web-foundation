@@ -8,5 +8,5 @@
 # See docs/design-reference.md
 test/fixtures/v0.7.0/
 .claude/plans/
-.claude/briefs/
+.agent/state/
 node_modules

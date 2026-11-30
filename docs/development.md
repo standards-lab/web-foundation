@@ -6,19 +6,19 @@ Tasks run through [mise](https://mise.jdx.dev):
 mise run install      # the pinned tools and node_modules; reads the network
 mise run check        # lint (lint-context and lint-references too), types, build, and the unit and browser tiers; reads no network
 mise run build        # src/ into dist/
-mise run demo         # serve the demo pages on dist/
-mise run screenshots  # capture the demo pages light and dark, shown inline in kitty
+mise run examples     # serve the example pages on dist/
+mise run screenshots  # capture the example pages light and dark, shown inline in kitty
 mise run currency     # report every tool, package, action pin, and tooling tag behind its latest; reads the network
 ```
 
-The demo pages, in `demo/`:
+The example pages, in `examples/`:
 
 - `tools.html`: every tool class, and the elements rules the foundation adds to v0.7.0: disabled
   fields, progress and meter.
 - `profiles.html`: the tools page switched through every profile.
-- `specimen.html`: each color profile light and dark, beside its backup from `demo/backups/`
+- `specimen.html`: each color profile light and dark, beside its backup from `examples/backups/`
   ([backups.md](backups.md)).
-- `theme.html`: the stored choice on `page-full.css`, switched by the demo's own selects.
+- `theme.html`: the stored choice on `page-full.css`, switched by the page's own selects.
 - `unit.html`: `page.css` with the GitHub unit.
 - `keys.html`: bindings, and a help dialog the page fills from `bindings()`.
 - `format.html`: each Intl formatter on sample values, and `tryFormatJson` on JSON samples.
@@ -30,8 +30,8 @@ The demo pages, in `demo/`:
 - `prose.html`: a reading page, `body.page-prose`.
 
 The application and reading pages take their layout from `layout.css`, each with Help and
-Settings in its header's actions; every other page links `demo.css`, a `demo` layer of its own
-that lays out the column and its sections. `mise run demo` serves the repository on the loopback
+Settings in its header's actions; every other page links `examples.css`, an `examples` layer of its
+own that lays out the column and its sections. `mise run examples` serves the repository on the loopback
 address and prints each page's URL; the pages load `dist/`, which the task builds first.
 
 `mise run screenshots` captures the tools page, the hooks page, the utilities page with its motion
@@ -46,7 +46,7 @@ profile; `--palette`, `--space`, and `--type` choose a profile, and `--all` capt
 and compact and sans. `--output directory --dir <path>` writes the files instead of showing them
 in kitty; `mise run screenshots -- --help` lists the other flags, and web-tooling's
 [docs/screenshots.md](https://github.com/standards-lab/web-tooling/blob/main/docs/screenshots.md)
-documents them. The check runs neither `demo` nor `screenshots`.
+documents them. The check runs neither `examples` nor `screenshots`.
 
 `mise run screenshots` is `raw`: mise pipes a task's output when the task has dependencies, and
 kitty's inline images need the terminal. Its arguments follow the capture description, with or
@@ -58,11 +58,17 @@ lint-context and lint-references. actionlint also runs the pinned shellcheck on 
 the tests measure as they do. CI runs `mise run install` and the check on each pull request to main
 and each push to it.
 
+`mise-tasks/check` runs the step scripts in `scripts/check/` in turn, the linters, the source
+type-check, the build, then the steps that read `dist/`, and stops at the first that fails. Under
+`MISE_ENV=agent`, which the Claude settings set, `mise.agent.toml` adds a `check:<step>` task in
+`.agent/mise-tasks/check/` for each step script, so an agent runs one step alone; one that reads
+`dist/` depends on `build`.
+
 ## How the toolchain is configured
 
 - **No task installs a tool.** `task.run_auto_install` is off, so a missing tool fails its task,
-  and the preflight names `mise run install`, the one task that reads the network besides
-  `currency`.
+  and `scripts/preflight.sh`, which each step of the check and the screenshots task run, names
+  `mise run install`, the one task that reads the network besides `currency`.
 - **chrome-headless-shell has no published checksum.** Chrome for Testing publishes none, so each
   bump takes the sha256 and size from the download by hand. mise caches downloads by checksum: a
   version bumped without its own sha256 installs the old build, and the preflight fails naming the
@@ -75,13 +81,15 @@ and each push to it.
   of rolling currency's [Why a release installs the day it
   ships](https://github.com/standards-lab/architecture/blob/main/principles/rolling-currency.md#why-a-release-installs-the-day-it-ships).
 - **`tsconfig.json` is the build**, src/ into dist/: tsc emits each module's `.js` and `.d.ts`,
-  and `mise run types` checks the same sources with `--noEmit`. `lib` is es2025 for
+  and the check's source type-check runs the same sources with `--noEmit`. `lib` is es2025 for
   `Intl.DurationFormat`'s types, which `src/format.ts` uses.
-- **`tsconfig.test.json` is the suite's type check**, `mise run types:test`: the tests and their
-  helpers, which node runs under its type stripping, and `scripts/screenshots.config.ts`, which the
-  tooling's bin runs the same way, checked against `dist/` as a consumer's code is and never
-  emitted. `allowJs` reads the browser tier's in-page `support/` module, which stays `.js` because
-  the server sends it as written.
+- **`tsconfig.test.json` is the suite's type check**, the check's test type-check: the tests and
+  their helpers, which node runs under its type stripping, `scripts/screenshots.config.ts`, which
+  the tooling's bin runs the same way, and any TypeScript in `.agent/`, leaving out
+  `.agent/state/`, checked against `dist/` as a consumer's code is and never emitted. `allowJs`
+  reads the browser tier's in-page `support/` module, which stays `.js` because the server sends
+  it as written. ESLint and Prettier check `.agent/` too, and the shell step shellchecks its shell
+  scripts and the file tasks beside `scripts/`.
 - **Prettier formats the code, the JSON, and the stylesheets only.** Its default run would also
   rewrite the Markdown, the YAML, and `pnpm-lock.yaml`, so `.prettierignore` ignores every file,
   then lets back every directory and the code, JSON, and CSS files. Prettier also skips what
