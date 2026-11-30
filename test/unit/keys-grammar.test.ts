@@ -190,7 +190,7 @@ describe("keys grammar: matches", () => {
 });
 
 describe("keys grammar: formatting", () => {
-  const DEMO_BINDINGS = {
+  const EXAMPLE_BINDINGS = {
     "g t": {
       normal: "g t",
       labels: [[["G"], ["T"]]],
@@ -207,7 +207,7 @@ describe("keys grammar: formatting", () => {
       keyshortcuts: "Shift+/",
     },
   };
-  for (const [binding, expected] of Object.entries(DEMO_BINDINGS)) {
+  for (const [binding, expected] of Object.entries(EXAMPLE_BINDINGS)) {
     test(`formats ${binding} every way`, () => {
       const parsed = valid(binding);
       assert.equal(stringify(parsed), expected.normal);

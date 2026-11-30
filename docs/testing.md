@@ -13,10 +13,10 @@ why they are built as they are.
   en-US, and a date's time zone, UTC. `release.test.ts` checks a `pnpm pack` of that `dist/`, as it
   stands and in scratch copies with one fault each.
 - The browser tier runs on `dist/` in the pinned chrome-headless-shell, on the pages under
-  `test/fixtures/` and the demo pages under `demo/`. Each in-page half in `test/browser/support/`
-  returns plain JSON for `evaluate()`, and its constants are read on Node too. Keys are pressed as
-  real keys through the DevTools Protocol, and `:hover` and `:focus-visible` are forced through it,
-  so a reading takes the page as it is.
+  `test/fixtures/` and the example pages under `examples/`. Each in-page half in
+  `test/browser/support/` returns plain JSON for `evaluate()`, and its constants are read on Node
+  too. Keys are pressed as real keys through the DevTools Protocol, and `:hover` and
+  `:focus-visible` are forced through it, so a reading takes the page as it is.
 - `declarations.test.ts` runs the check's own tsc, mise's TypeScript-Go pin, not the typescript
   package in `node_modules`. `tsconfig.json` leaves `skipLibCheck` off: with it on, tsc would skip
   every `.d.ts`, and the runtime-code errors with them. Every error tsc reports must fall in the
@@ -24,7 +24,7 @@ why they are built as they are.
 
 ## Against v0.7.0
 
-- `tools.test.ts` compares every element of `demo/tools.html` with spike-html-design v0.7.0's
+- `tools.test.ts` compares every element of `examples/tools.html` with spike-html-design v0.7.0's
   sheets in `test/fixtures/v0.7.0/`, at rest and hovered, and drops each declaration in turn to
   show it matters. What the foundation adds to v0.7.0 no comparison reads: `computed-styles.js`
   leaves out the five tokens the space facet adds and the `#elements` section of the tools page,
@@ -137,9 +137,9 @@ why they are built as they are.
 
 ## Fixtures
 
-- `demo/demo.css` lays out the main column and its sections alone, never an element the tools page
-  gives a tool class, so the comparison of `demo/tools.html` with v0.7.0's sheets reads the same
-  layout on both sides and every dropped declaration still shows.
+- `examples/examples.css` lays out the main column and its sections alone, never an element the
+  tools page gives a tool class, so the comparison of `examples/tools.html` with v0.7.0's sheets
+  reads the same layout on both sides and every dropped declaration still shows.
 - Each profile under `test/fixtures/conformance/` breaks exactly one rule of its facet, so the
   conformance check fails that rule alone:
   - `*/specific.css`: a selector of specificity (0,1,0), with no `:where()`; fails specificity.

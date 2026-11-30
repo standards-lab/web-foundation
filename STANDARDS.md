@@ -16,6 +16,9 @@ The architecture pages that apply, in the architecture repository:
 - `architecture/principles/validation-first.md`: a stored preference, a key binding, and a
   profile name are checked before they are applied.
 - `architecture/principles/comments.md`: the five kinds of comment.
+- `architecture/principles/agent-separation.md`: the agent area in `.agent/`, the task layout in
+  `mise-tasks/` and `.agent/mise-tasks/`, the agent profile in `mise.agent.toml`, and
+  `MISE_ENV=agent` in the Claude settings' `env`.
 
 ## Design
 
@@ -48,8 +51,8 @@ The architecture pages that apply, in the architecture repository:
   layers, and a new profile joins as a unit beside the built-in ones.
 - Page layout is the foundation's opt-in layout sheet or the consumer's own: no other foundation
   sheet sets a page column, gutters, or section spacing; `layout.css`'s two page types set them
-  where a page links it, and the demo pages that don't link it take theirs from their own layer,
-  `demo/demo.css`.
+  where a page links it, and the example pages that don't link it take theirs from their own
+  layer, `examples/examples.css`.
 
 ## Conformance
 
@@ -76,4 +79,7 @@ The architecture pages that apply, in the architecture repository:
   `tsconfig.test.json`; browser-served fixtures stay `.js`.
 - A lazy load uses a literal `import()`.
 - The browser tier tests `dist/`, and no server transforms what it serves.
-- A mise task runs one script or one command, and `check` is a depends list.
+- A one-line task stays inline in `mise.toml`, a multi-line one is a file task in `mise-tasks/`,
+  and the check's steps are scripts in `scripts/check/`, which `mise-tasks/check` runs in order
+  and each agent task in `.agent/mise-tasks/check/` wraps
+  (`architecture/principles/agent-separation.md`).

@@ -164,7 +164,7 @@ describe("foundation tools", () => {
   let browser: Browser;
 
   async function toolsPage(sheets: string, pinned = false): Promise<Page> {
-    const page = await browser.open(`${server.origin}/demo/tools.html`);
+    const page = await browser.open(`${server.origin}/examples/tools.html`);
     await page.evaluate(`import("/test/browser/support/computed-styles.js")
       .then((m) => (window.m = m).useSheets(${JSON.stringify(sheets)}))`);
     if (pinned) await page.evaluate(`m.pin(${JSON.stringify(PIN)})`);
@@ -211,8 +211,8 @@ describe("foundation tools", () => {
     );
   });
 
-  test("the demo page carries every tool class", () => {
-    const html = readFileSync(join(root, "demo/tools.html"), "utf8");
+  test("the example page carries every tool class", () => {
+    const html = readFileSync(join(root, "examples/tools.html"), "utf8");
     const carried = [...html.matchAll(/\sclass="([^"]*)"/g)].flatMap((m) => m[1].split(/\s+/));
     assert.deepEqual(
       upstreamClasses.filter((name) => !carried.includes(name)),
@@ -400,8 +400,8 @@ describe("foundation tools", () => {
     assert.deepEqual(missed, [], `dropped unnoticed:\n${head(missed)}`);
   });
 
-  test("demo/profiles.html switches the tools page through every profile and scheme", async () => {
-    const page = await browser.open(`${server.origin}/demo/profiles.html`);
+  test("examples/profiles.html switches the tools page through every profile and scheme", async () => {
+    const page = await browser.open(`${server.origin}/examples/profiles.html`);
     const seen: Record<string, Switch[]> = await page.evaluate(`(async () => {
       const frame = document.querySelector("iframe");
       const ready = () => frame.contentDocument?.documentElement.hasAttribute("data-palette");
@@ -453,7 +453,7 @@ describe("foundation tools", () => {
   });
 
   test("each sheet is self-layered and @import-free, and a shadow root adopts it alone", async () => {
-    const page = await browser.open(`${server.origin}/demo/tools.html`);
+    const page = await browser.open(`${server.origin}/examples/tools.html`);
     const adopted: Record<string, Adopted> =
       await page.evaluate(`import("/test/browser/support/computed-styles.js")
       .then((m) => m.adopt("/dist"))`);

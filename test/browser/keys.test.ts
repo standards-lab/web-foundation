@@ -1009,8 +1009,8 @@ describe("keys: bindings() and the help dialog", () => {
     );
   });
 
-  test("demo/keys.html fills its help dialog's plain list from bindings() as it opens", async () => {
-    const page = await browser.open(`${server.origin}/demo/keys.html`);
+  test("examples/keys.html fills its help dialog's plain list from bindings() as it opens", async () => {
+    const page = await browser.open(`${server.origin}/examples/keys.html`);
     pages.push(page);
     await pressHelp(page);
     await until(page, `document.getElementById("help").open`);

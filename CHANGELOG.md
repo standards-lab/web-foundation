@@ -4,6 +4,20 @@ All notable changes to `@standards-lab/web-foundation` are documented here. The 
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the package adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+- The repository's tooling takes marathon 0.25.0, chrome-headless-shell 158.0.8127.88,
+  `@types/node` 26.6.11, ESLint 10.16.0, eslint-plugin-boundaries 7.4.5, and jdx/mise-action v5.4.0.
+- The repository's tasks take the agent-separation layout: `check` is a file task in `mise-tasks/`
+  that runs the step scripts in `scripts/check/` in order, stopping at the first failure; the
+  `lint`, `types`, `test`, and `preflight` tasks are gone, and under `MISE_ENV=agent`, which the
+  Claude settings set, `mise.agent.toml` adds a `check:<step>` task for each step. `.gitignore`
+  lists `.agent/state/` in place of `.claude/briefs/`, and the tools check `.agent/`.
+- The demo pages are the example pages: `demo/` is `examples/`, `mise run demo` is
+  `mise run examples`, and their stylesheet is `examples/examples.css`, in the `examples` layer.
+
 ## [0.4.0] - 2026-11-19
 
 This minor release breaks a page that uses the theme menu, the keys help, preferences' menu state,

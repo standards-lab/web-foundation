@@ -85,7 +85,7 @@ let shown: Shown[];
 before(async () => {
   server = await serve({ root });
   browser = await launch();
-  page = await browser.open(`${server.origin}/demo/specimen.html`);
+  page = await browser.open(`${server.origin}/examples/specimen.html`);
   registered = await page.evaluate(
     `globalThis[Symbol.for("web-foundation.registry")]?.color ?? []`,
   );
@@ -117,7 +117,7 @@ describe("the color specimen", () => {
       const path =
         sheet.role === "theme"
           ? `src/profiles/color/${sheet.palette}.css`
-          : `demo/backups/${sheet.palette}.css`;
+          : `examples/backups/${sheet.palette}.css`;
       const tokens = declared(path)[sheet.scheme as Scheme];
       const where = `${sheet.palette} in ${sheet.scheme}`;
       assert.deepEqual(sheet.swatches, tokens, `${where}: swatches`);
@@ -134,7 +134,7 @@ describe("the color specimen", () => {
     }
   });
 
-  test("the backups are demo sheets: unregistered, and absent from the build", () => {
+  test("the backups are example sheets: unregistered, and absent from the build", () => {
     const backups = Object.values(BACKUPS);
     assert.deepEqual(
       registered.filter((name) => backups.includes(name)),

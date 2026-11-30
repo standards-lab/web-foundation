@@ -1,0 +1,13 @@
+/* The example pages' layout, in layer examples after the foundation's: the main column and its sections. */
+
+@layer examples {
+  main {
+    inline-size: min(100% - 2 * var(--space-m), 80rem);
+    margin-inline: auto;
+    padding-block: var(--space-l) var(--space-2xl);
+  }
+
+  main > section {
+    margin-block-start: var(--space-xl);
+  }
+}

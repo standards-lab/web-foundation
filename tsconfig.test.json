@@ -1,4 +1,5 @@
-// The type check of the suite, mise run types:test.
+// The type check of the suite, scripts/check/types-test.sh: the tests, the scripts, and the agent
+// area.
 // See docs/development.md
 {
   "extends": "./tsconfig.json",
@@ -10,5 +11,6 @@
     "allowJs": true,
     "rootDir": "."
   },
-  "include": ["test/**/*.ts", "scripts/**/*.ts"]
+  "include": ["test/**/*.ts", "scripts/**/*.ts", ".agent/**/*.ts"],
+  "exclude": [".agent/state"]
 }

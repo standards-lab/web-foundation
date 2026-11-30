@@ -1,0 +1,25 @@
+/* From ayu-theme/ayu-colors (v6.0.0): colors.svg, Light and Mirage; MIT, Konstantin Pschera. */
+/* examples/backups/ayu.css: the backup the specimen page shows beside catppuccin, data-palette="ayu"; an example sheet, not a profile. */
+
+@layer foundation.tokens.color {
+  :where([data-palette="ayu"]) {
+    --bg: light-dark(#fafafa, #212733);
+    --bg-1: light-dark(#ffffff, #262c38);
+    --bg-2: light-dark(#e9f2f8, #293847);
+    --border: light-dark(#f0f0f0, #121824);
+    --border-2: light-dark(#b9bcbf, #515c69);
+
+    --fg: light-dark(#61676c, #ccc9c2);
+    --fg-2: light-dark(#9da2a6, #667380);
+    --fg-3: light-dark(#abb0b6, #5c6773);
+
+    --red: light-dark(#f07171, #f28779);
+    --orange: light-dark(#fa6e32, #ffa759);
+    --yellow: light-dark(#f29718, #ffd580);
+    --green: light-dark(#86b300, #bae67e);
+    --cyan: light-dark(#55b4d4, #5ccfe6);
+    --blue: light-dark(#399ee6, #73d0ff);
+    --purple: light-dark(#a37acc, #d4bfff);
+    --magenta: light-dark(#a37acc, #d4bfff);
+  }
+}
