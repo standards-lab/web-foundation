@@ -22,6 +22,8 @@ All notable changes to `@standards-lab/web-foundation` are documented here. The 
   loopback requests and fails the tier with "Failed to fetch dynamically imported module". The
   machine running the browser tier now needs `unshare`, `ip`, and unprivileged user namespaces,
   and CI and the release's check allow them, in a step before the check, on the Ubuntu runner.
+- The browser tier takes web-tooling 0.2.1, which adds macOS support to `launch()`, unisolated
+  there; this repository's development stays Linux-only, its chrome-headless-shell pin linux-x64.
 
 ## [0.4.0] - 2026-11-19
 
