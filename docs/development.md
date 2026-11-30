@@ -67,8 +67,8 @@ type-check, the build, then the steps that read `dist/`, and stops at the first 
 ## How the toolchain is configured
 
 - **No task installs a tool.** `task.run_auto_install` is off, so a missing tool fails its task,
-  and `scripts/preflight.sh`, which each step of the check and the screenshots task run, names
-  `mise run install`, the one task that reads the network besides `currency`.
+  and `scripts/preflight.sh`, which each step of the check, the build, and the screenshots task
+  run, names `mise run install`, the one task that reads the network besides `currency`.
 - **chrome-headless-shell has no published checksum.** Chrome for Testing publishes none, so each
   bump takes the sha256 and size from the download by hand. mise caches downloads by checksum: a
   version bumped without its own sha256 installs the old build, and the preflight fails naming the

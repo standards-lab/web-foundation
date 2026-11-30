@@ -8,9 +8,8 @@ All notable changes to `@standards-lab/web-foundation` are documented here. The 
 
 ### Changed
 
-- The development pins move to their latest: marathon 0.25.0, chrome-headless-shell 158.0.8127.88,
-  `@types/node` 26.6.11, ESLint 10.16.0, eslint-plugin-boundaries 7.4.5, and
-  `jdx/mise-action` v5.4.0.
+- The repository's tooling takes marathon 0.25.0, chrome-headless-shell 158.0.8127.88,
+  `@types/node` 26.6.11, ESLint 10.16.0, eslint-plugin-boundaries 7.4.5, and jdx/mise-action v5.4.0.
 - The repository's tasks take the agent-separation layout: `check` is a file task in `mise-tasks/`
   that runs the step scripts in `scripts/check/` in order, stopping at the first failure; the
   `lint`, `types`, `test`, and `preflight` tasks are gone, and under `MISE_ENV=agent`, which the
@@ -167,7 +166,6 @@ the default color profile is now GitHub, and `flexoki` and `primer` are gone.
 - Releases by tag: each `v<version>` tag marks a pack commit whose tree is the pack, the build
   included, and whose one parent is main's merge commit; its GitHub release carries the tarball.
 
-[Unreleased]: https://github.com/standards-lab/web-foundation/compare/v0.4.0...HEAD
 [0.4.0]: https://github.com/standards-lab/web-foundation/releases/tag/v0.4.0
 [0.3.0]: https://github.com/standards-lab/web-foundation/releases/tag/v0.3.0
 [0.2.0]: https://github.com/standards-lab/web-foundation/releases/tag/v0.2.0
