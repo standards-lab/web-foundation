@@ -4,6 +4,14 @@ All notable changes to `@standards-lab/web-foundation` are documented here. The 
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the package adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+- The development pins move to their latest: marathon 0.25.0, chrome-headless-shell 158.0.8127.88,
+  `@types/node` 26.6.11, ESLint 10.16.0, eslint-plugin-boundaries 7.4.5, and
+  `jdx/mise-action` v5.4.0.
+
 ## [0.4.0] - 2026-11-19
 
 This minor release breaks a page that uses the theme menu, the keys help, preferences' menu state,
@@ -152,6 +160,7 @@ the default color profile is now GitHub, and `flexoki` and `primer` are gone.
 - Releases by tag: each `v<version>` tag marks a pack commit whose tree is the pack, the build
   included, and whose one parent is main's merge commit; its GitHub release carries the tarball.
 
+[Unreleased]: https://github.com/standards-lab/web-foundation/compare/v0.4.0...HEAD
 [0.4.0]: https://github.com/standards-lab/web-foundation/releases/tag/v0.4.0
 [0.3.0]: https://github.com/standards-lab/web-foundation/releases/tag/v0.3.0
 [0.2.0]: https://github.com/standards-lab/web-foundation/releases/tag/v0.2.0
