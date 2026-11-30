@@ -4,7 +4,7 @@ Tasks run through [mise](https://mise.jdx.dev):
 
 ```
 mise run install      # the pinned tools and node_modules; reads the network
-mise run check        # lint (lint-context and lint-references too), types, build, and the unit and browser tiers; reads no network
+mise run check        # the linters (lint-context and lint-references too), the type-checks, the build, and the unit and browser tiers; reads no network
 mise run build        # src/ into dist/
 mise run examples     # serve the example pages on dist/
 mise run screenshots  # capture the example pages light and dark, shown inline in kitty
@@ -30,9 +30,9 @@ The example pages, in `examples/`:
 - `prose.html`: a reading page, `body.page-prose`.
 
 The application and reading pages take their layout from `layout.css`, each with Help and
-Settings in its header's actions; every other page links `examples.css`, an `examples` layer of its
-own that lays out the column and its sections. `mise run examples` serves the repository on the loopback
-address and prints each page's URL; the pages load `dist/`, which the task builds first.
+Settings in its header's actions; every other page links `examples.css`, an `examples` layer of
+its own that lays out the column and its sections. `mise run examples` serves the repository on the
+loopback address and prints each page's URL; the pages load `dist/`, which the task builds first.
 
 `mise run screenshots` captures the tools page, the hooks page, the utilities page with its motion
 held midway and under reduced motion, the dialogs page at 390px and wide with the Help hint shown
@@ -58,10 +58,10 @@ lint-context and lint-references. actionlint also runs the pinned shellcheck on 
 the tests measure as they do. CI runs `mise run install` and the check on each pull request to main
 and each push to it.
 
-`mise-tasks/check` runs the step scripts in `scripts/check/` in turn, the linters, the source
-type-check, the build, then the steps that read `dist/`, and stops at the first that fails. Under
+`mise-tasks/check` runs the step scripts in `scripts/check/` in turn (the linters, the source
+type-check, the build, then the steps that read `dist/`) and stops at the first that fails. Under
 `MISE_ENV=agent`, which the Claude settings set, `mise.agent.toml` adds a `check:<step>` task in
-`.agent/mise-tasks/check/` for each step script, so an agent runs one step alone; one that reads
+`.agent/mise-tasks/check/` for each step script, so an agent runs one step alone; a step that reads
 `dist/` depends on `build`.
 
 ## How the toolchain is configured
@@ -81,15 +81,15 @@ type-check, the build, then the steps that read `dist/`, and stops at the first 
   of rolling currency's [Why a release installs the day it
   ships](https://github.com/standards-lab/architecture/blob/main/principles/rolling-currency.md#why-a-release-installs-the-day-it-ships).
 - **`tsconfig.json` is the build**, src/ into dist/: tsc emits each module's `.js` and `.d.ts`,
-  and the check's source type-check runs the same sources with `--noEmit`. `lib` is es2025 for
+  and the check's source type-check checks the same sources with `--noEmit`. `lib` is es2025 for
   `Intl.DurationFormat`'s types, which `src/format.ts` uses.
 - **`tsconfig.test.json` is the suite's type check**, the check's test type-check: the tests and
   their helpers, which node runs under its type stripping, `scripts/screenshots.config.ts`, which
   the tooling's bin runs the same way, and any TypeScript in `.agent/`, leaving out
   `.agent/state/`, checked against `dist/` as a consumer's code is and never emitted. `allowJs`
   reads the browser tier's in-page `support/` module, which stays `.js` because the server sends
-  it as written. ESLint and Prettier check `.agent/` too, and the shell step shellchecks its shell
-  scripts and the file tasks beside `scripts/`.
+  it as written. ESLint and Prettier check `.agent/` too, and the shell step shellchecks the shell
+  scripts there and the file tasks beside `scripts/`.
 - **Prettier formats the code, the JSON, and the stylesheets only.** Its default run would also
   rewrite the Markdown, the YAML, and `pnpm-lock.yaml`, so `.prettierignore` ignores every file,
   then lets back every directory and the code, JSON, and CSS files. Prettier also skips what

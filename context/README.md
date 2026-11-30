@@ -35,7 +35,8 @@ lineage is in the workspace's [references catalog](https://github.com/standards-
 - **Keys** (built): [keys.ts](../src/keys.ts), [keys-grammar.ts](../src/keys-grammar.ts).
 - **Theme preferences** (built): [preferences.ts](../src/preferences.ts).
 - **Conformance** (built): [conformance.ts](../src/conformance.ts).
-- **Specimen** (built): [specimen.html](../examples/specimen.html), [backups/](../examples/backups/).
+- **Specimen** (built): [specimen.html](../examples/specimen.html),
+  [backups/](../examples/backups/).
 - **Formatters** (built): [format.ts](../src/format.ts).
 
 ## Where the design reasoning lives
