@@ -4,6 +4,13 @@ All notable changes to `@standards-lab/web-foundation` are documented here. The 
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the package adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.5.1] - Unreleased
+
+### Changed
+
+- The repository's tooling takes marathon 0.26.0, chrome-headless-shell 158.0.8127.91, and
+  jdx/mise-action v5.5.0.
+
 ## [0.5.0] - 2026-12-01
 
 This minor release breaks a page that relies on `body.page-app`'s document scroll: the page is now
@@ -198,6 +205,7 @@ the default color profile is now GitHub, and `flexoki` and `primer` are gone.
 - Releases by tag: each `v<version>` tag marks a pack commit whose tree is the pack, the build
   included, and whose one parent is main's merge commit; its GitHub release carries the tarball.
 
+[0.5.1]: https://github.com/standards-lab/web-foundation/releases/tag/v0.5.1
 [0.5.0]: https://github.com/standards-lab/web-foundation/releases/tag/v0.5.0
 [0.4.0]: https://github.com/standards-lab/web-foundation/releases/tag/v0.4.0
 [0.3.0]: https://github.com/standards-lab/web-foundation/releases/tag/v0.3.0
