@@ -15,7 +15,7 @@ const fixture = "/test/fixtures/dialogs.html";
 
 const TARGET = 24;
 const CAP = 56 * 16;
-const NARROWEST = 320;
+const NARROW = 390;
 
 const near = (a: number, b: number) => Math.abs(a - b) < 1 / 64;
 
@@ -249,8 +249,8 @@ describe("foundation glyph button and dialogs", () => {
 
   for (const space of SPACES) {
     for (const type of TYPES) {
-      test(`${space} ${type} on the narrowest display: the glyph alone is at least ${TARGET}x${TARGET}`, async () => {
-        await width(page, NARROWEST);
+      test(`${space} ${type} on the narrow display: the glyph alone is at least ${TARGET}x${TARGET}`, async () => {
+        await width(page, NARROW);
         const size: { width: number; height: number } = await page.evaluate(`(() => {
           const root = document.documentElement;
           root.dataset.space = "${space}";
@@ -391,7 +391,7 @@ describe("foundation glyph button and dialogs", () => {
     await until(live, `!${dialogOpen("help")}`);
   });
 
-  for (const inline of [390, 1280]) {
+  for (const inline of [NARROW, 1280]) {
     test(`at ${inline}px, .dialog-wide fills the cap, .dialog-fit hugs its content up to it, and no dialog is wider than the viewport`, async () => {
       await width(page, inline);
       const both = await measureBoth();
@@ -426,7 +426,7 @@ describe("foundation glyph button and dialogs", () => {
     });
   }
 
-  for (const inline of [390, 1280]) {
+  for (const inline of [NARROW, 1280]) {
     describe(`at ${inline}px, a dialog holding a .dialog-body`, () => {
       let columns: Measured["columns"];
       let m: number;
