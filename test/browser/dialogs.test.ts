@@ -8,7 +8,7 @@ import { serve } from "@standards-lab/web-tooling/server.js";
 import type { Browser, Page } from "@standards-lab/web-tooling/browser.js";
 import type { Server } from "@standards-lab/web-tooling/server.js";
 
-import { SHEETS } from "./support/dialogs.js";
+import { COLUMNS, SHEETS } from "./support/dialogs.js";
 
 const root = join(import.meta.dirname, "../..");
 const fixture = "/test/fixtures/dialogs.html";
@@ -16,6 +16,8 @@ const fixture = "/test/fixtures/dialogs.html";
 const TARGET = 24;
 const CAP = 56 * 16;
 const NARROWEST = 320;
+
+const near = (a: number, b: number) => Math.abs(a - b) < 1 / 64;
 
 const PALETTES = ["zen", "github", "catppuccin", "everforest"];
 const SCHEMES = ["light", "dark"];
@@ -68,6 +70,22 @@ interface Dialog {
   outline: [boolean, string];
   display: string;
 }
+interface Edges {
+  top: number;
+  bottom: number;
+}
+interface Column {
+  viewport: number;
+  top: number;
+  height: number;
+  scrolls: boolean;
+  header: Edges;
+  form: (Edges & { display: string }) | null;
+  body: Edges & { content: number; left: number; spare: number; scrolls: boolean };
+  actions: Edges & { width: number; buttons: Box[] };
+  frames: { height: number; scrolls: boolean }[];
+  focus: { edge: number; room: number } | null;
+}
 interface Measured {
   tokens: {
     "3xs": string;
@@ -86,6 +104,7 @@ interface Measured {
   footHint: Hint;
   endHint: Hint & { viewport: number };
   dialogs: Record<"help" | "settings" | "long", Dialog>;
+  columns: Record<"column" | "column-form" | "frames" | "short", Column>;
 }
 interface Drop {
   sheet: string;
@@ -384,7 +403,6 @@ describe("foundation glyph button and dialogs", () => {
         assert.equal(d.viewport, inline);
         assert.ok(d.width <= inline, `${name}: ${d.width}px is wider than the viewport`);
       }
-      const near = (a: number, b: number) => Math.abs(a - b) < 1 / 64;
       assert.ok(
         near(dialogs.settings.width, cap),
         `the wide dialog, ${dialogs.settings.width}px, isn't the cap`,
@@ -405,6 +423,92 @@ describe("foundation glyph button and dialogs", () => {
       } else {
         assert.ok(help.width <= cap, "the fitted dialog is past its cap");
       }
+    });
+  }
+
+  for (const inline of [390, 1280]) {
+    describe(`at ${inline}px, a dialog holding a .dialog-body`, () => {
+      let columns: Measured["columns"];
+      let m: number;
+      before(async () => {
+        await width(page, inline);
+        const both = await measureBoth();
+        await width(page, 1280);
+        assert.deepEqual(both.shadow.columns, both.light.columns);
+        assert.deepEqual(Object.keys(both.light.columns), COLUMNS);
+        columns = both.light.columns;
+        m = parseFloat(both.light.tokens.m);
+      });
+
+      test("fits the viewport and never scrolls itself, its actions at its foot", () => {
+        for (const [name, c] of Object.entries(columns)) {
+          assert.ok(c.top >= 0 && c.top + c.height <= c.viewport, `${name}: past the viewport`);
+          assert.equal(c.scrolls, false, `${name}: the dialog scrolls`);
+          assert.equal(c.actions.bottom, c.header.top, `${name}: the actions aren't at the foot`);
+          assert.equal(
+            c.body.left,
+            c.header.top,
+            `${name}: the body isn't in line with the header`,
+          );
+          const [last] = c.actions.buttons.slice(-1);
+          assert.equal(last.left + last.width, c.actions.width, `${name}: not at the inline end`);
+        }
+      });
+
+      test("a tall body scrolls between the header at the top and the actions at the foot", () => {
+        for (const name of ["column", "column-form"] as const) {
+          const { height, header, body, actions } = columns[name];
+          assert.equal(height, columns.frames.height, `${name}: not held at the modal's cap`);
+          assert.equal(body.scrolls, true, `${name}: the body doesn't scroll`);
+          assert.ok(
+            near(body.content - (height - header.bottom), m),
+            `${name}: not --space-m below`,
+          );
+          assert.equal(actions.top - (height - body.bottom), body.top - (height - header.bottom));
+        }
+        const { form, ...wrapped } = columns["column-form"];
+        const { form: none, ...direct } = columns.column;
+        assert.equal(form?.display, "flex", "the form isn't a column");
+        assert.equal(none, null);
+        assert.deepEqual(wrapped, direct, "the form's column differs from the dialog's own");
+      });
+
+      test("a control focused at the body's edge scrolls in, its ring clear of the edge", () => {
+        for (const name of ["column", "column-form"] as const) {
+          const { body, focus } = columns[name];
+          const reach = body.content - body.top;
+          const pixel = 1 / 16;
+          assert.ok(reach > 0, `${name}: the body has no room for a ring`);
+          assert.ok(
+            focus !== null && Math.abs(focus.edge) < pixel,
+            `${name}: the field isn't at the scrollport's edge before focus`,
+          );
+          assert.ok(focus.room > reach - pixel, `${name}: the focused field's ring is clipped`);
+        }
+      });
+
+      test("a body holding .scroll-frame children doesn't scroll; its frames share it and scroll", () => {
+        const { height, viewport, top, body, frames } = columns.frames;
+        assert.equal(height, viewport - 2 * top, "the dialog isn't held at the modal's cap");
+        assert.equal(body.scrolls, false, "the body scrolls");
+        assert.equal(frames.length, 2);
+        assert.equal(frames[0].height, frames[1].height, "the frames don't share equally");
+        assert.ok(frames[0].height > 0);
+        assert.deepEqual(
+          frames.map((frame) => frame.scrolls),
+          [true, true],
+        );
+      });
+
+      test("a short body is as tall as its content, the actions directly under it, wrapping", () => {
+        const { height, viewport, header, body, actions } = columns.short;
+        assert.ok(height < viewport - 2 * columns.column.top, "the short dialog stretched");
+        assert.equal(body.scrolls, false, "the short body scrolls");
+        assert.equal(body.spare, body.content - body.top, "the body stretched past its content");
+        assert.equal(actions.top - (height - body.bottom), body.top - (height - header.bottom));
+        const [first, second] = actions.buttons;
+        assert.ok(second.top > first.top, "the actions don't wrap");
+      });
     });
   }
 

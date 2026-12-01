@@ -1,8 +1,8 @@
 // From primer/octicons (@primer/octicons@19.42.0): icons/question-16.svg and x-16.svg; MIT, GitHub Inc.
 // The glyph button and dialog cases' in-page half, imported into test/fixtures/dialogs.html: it lays
-// out glyph buttons with their hints and three dialogs, in the light DOM or a shadow root, and
-// measures each case's geometry and colors, as plain JSON for evaluate(); the constants are also
-// read on node.
+// out glyph buttons with their hints, three dialogs, and four column dialogs, in the light DOM or a
+// shadow root, and measures each case's geometry and colors, as plain JSON for evaluate(); the
+// constants are also read on node.
 // See docs/testing.md
 
 import { declarations } from "./computed-styles.js";
@@ -11,6 +11,7 @@ import { declarations } from "./computed-styles.js";
 export const ADOPTED = [
   "baseline/reset.css",
   "baseline/elements.css",
+  "utilities.css",
   "glyph-button.css",
   "dialog.css",
 ];
@@ -41,6 +42,20 @@ const header = (dialog, title, attributes = "") =>
   glyphButton(`${dialog}-close`, "Close", X, "Esc", `commandfor="${dialog}" command="close"`) +
   `</header>`;
 
+const lines = (count) => `<div style="block-size: ${count}lh"></div>`;
+
+const actions = (...names) =>
+  `<footer class="dialog-actions" data-part="actions">` +
+  names.map((name) => `<button type="button">${name}</button>`).join("") +
+  `</footer>`;
+
+const tallBody =
+  `<div class="dialog-body" data-part="body">${lines(60)}` +
+  `<input aria-label="Field" data-part="field" />${lines(10)}</div>`;
+
+/** The column dialogs, each a [data-case] element holding a .dialog-body. */
+export const COLUMNS = ["column", "column-form", "frames", "short"];
+
 /** Every case, each a [data-case] element, its parts [data-part]. */
 export const MARKUP = `
   <div data-case="actions">
@@ -69,6 +84,33 @@ export const MARKUP = `
   <dialog id="long" class="dialog-fit" aria-labelledby="long-title" data-case="long">
     ${header("long", "A heading long enough to wrap beside its Close button on a phone")}
     <p data-part="body" style="white-space: nowrap">${"wide ".repeat(60)}</p>
+  </dialog>
+  <dialog id="column" class="dialog-wide" aria-labelledby="column-title" data-case="column">
+    ${header("column", "Column")}
+    ${tallBody}
+    ${actions("Cancel", "Save")}
+  </dialog>
+  <dialog id="column-form" class="dialog-wide" aria-labelledby="column-form-title"
+    data-case="column-form">
+    ${header("column-form", "Column in a form")}
+    <form method="dialog" data-part="form">${tallBody}${actions("Cancel", "Save")}</form>
+  </dialog>
+  <dialog id="frames" class="dialog-wide" aria-labelledby="frames-title" data-case="frames">
+    ${header("frames", "Frames")}
+    <form method="dialog" data-part="form">
+      <div class="dialog-body" data-part="body">
+        <p data-part="lede">Two frames.</p>
+        <div class="scroll-frame" data-part="frame">${lines(40)}</div>
+        <div class="scroll-frame" data-part="frame">${lines(80)}</div>
+      </div>
+      ${actions("Done")}
+    </form>
+  </dialog>
+  <dialog id="short" class="dialog-fit" style="inline-size: 14rem" aria-labelledby="short-title"
+    data-case="short">
+    ${header("short", "Short")}
+    <div class="dialog-body" data-part="body"><p style="margin: 0">One line.</p></div>
+    ${actions("Cancel", "Save draft", "Publish")}
   </dialog>
 `;
 
@@ -186,6 +228,66 @@ const dialog = (root, name) => {
   return out;
 };
 
+const scrolls = (element) => {
+  element.scrollTop = 1e6;
+  const scrolled = element.scrollTop > 0;
+  element.scrollTop = 0;
+  return scrolled;
+};
+
+const column = (root, name) => {
+  const element = find(root, name);
+  element.showModal();
+  const d = element.getBoundingClientRect();
+  const edge = (r) => ({ top: round(r.top - d.top), bottom: round(d.bottom - r.bottom) });
+  const body = find(root, name, "body");
+  const bar = find(root, name, "actions");
+  const form = find(root, name, "form");
+  const field = find(root, name, "field");
+  let focus = null;
+  if (field) {
+    const inner = () => body.getBoundingClientRect().top + body.clientTop + body.clientHeight;
+    body.scrollTop += field.getBoundingClientRect().bottom - inner();
+    const edge = round(inner() - field.getBoundingClientRect().bottom);
+    field.focus();
+    focus = { edge, room: round(inner() - field.getBoundingClientRect().bottom) };
+    field.blur();
+    body.scrollTop = 0;
+  }
+  const out = {
+    viewport: document.documentElement.clientHeight,
+    top: round(d.top),
+    height: round(d.height),
+    scrolls: element.scrollHeight > element.clientHeight,
+    header: edge(find(root, name, "header").getBoundingClientRect()),
+    form: form && {
+      ...edge(form.getBoundingClientRect()),
+      display: getComputedStyle(form).display,
+    },
+    body: {
+      ...edge(body.getBoundingClientRect()),
+      content: round(body.firstElementChild.getBoundingClientRect().top - d.top),
+      left: round(body.firstElementChild.getBoundingClientRect().left - d.left),
+      spare: round(
+        body.getBoundingClientRect().bottom - body.lastElementChild.getBoundingClientRect().bottom,
+      ),
+      scrolls: scrolls(body),
+    },
+    actions: {
+      ...edge(bar.getBoundingClientRect()),
+      width: round(bar.getBoundingClientRect().width),
+      buttons: [...bar.children].map((button) => box(button, bar)),
+    },
+    frames: [...element.querySelectorAll('[data-part="frame"]')].map((frame) => ({
+      height: round(frame.getBoundingClientRect().height),
+      scrolls: scrolls(frame),
+    })),
+    focus,
+  };
+  element.close();
+  return out;
+};
+
 /** Every case's geometry and colors under the root, a document or a shadow root holding MARKUP. */
 export function measure(root) {
   const probe = getComputedStyle(find(root, "alone", "probe"));
@@ -209,6 +311,7 @@ export function measure(root) {
     dialogs: Object.fromEntries(
       ["help", "settings", "long"].map((name) => [name, dialog(root, name)]),
     ),
+    columns: Object.fromEntries(COLUMNS.map((name) => [name, column(root, name)])),
   };
 }
 

@@ -134,8 +134,37 @@ statement after the utilities, before `foundation.motion`.
 - `.dialog-header`, a dialog's first child: its heading at the inline start and a Close glyph
   button (`commandfor` the dialog, `command="close"`) at the end, `--space-m` above the content. A
   heading with `tabindex="-1"` that takes focus as the dialog opens draws no outline.
+- `.dialog-body` and `.dialog-actions` make a dialog a column: the header row, the body, then the
+  actions row, its buttons at the inline end, `--space-s` apart and wrapping, `--space-m` under the
+  body. The body is the dialog's child, or the child of a `<form>` that is, and then the form joins
+  the column, so a form's fields and its submit row stay one form. The column is as tall as its
+  content, up to the modal dialog's own cap on the viewport; held there, the body scrolls, the
+  header and actions stay in view, and the dialog never scrolls. The body's padding of
+  `--focus-reach`, offset by a negative margin, keeps a focused control's ring inside it while
+  its content lines up with the header. The actions row is optional.
+- A `.dialog-body` whose children include `.scroll-frame` elements, from `utilities.css`, holds a
+  modal dialog at its cap and doesn't scroll itself; its frames share the height its other
+  children leave, equally, and each scrolls inside.
 - `.dialog-wide` is the viewport less `--space-s` each side, up to 56rem; `.dialog-fit` is as wide
   as its content, up to the same cap.
+
+```html
+<dialog id="record" class="dialog-wide" aria-labelledby="record-title">
+  <header class="dialog-header">
+    <h2 id="record-title">Edit the record</h2>
+    <!-- Close, a glyph button: commandfor="record" command="close" -->
+  </header>
+  <form method="dialog">
+    <div class="dialog-body"><!-- the fields, the first with autofocus --></div>
+    <footer class="dialog-actions">
+      <button type="submit" value="cancel">Cancel</button>
+      <button type="submit" value="save">Save</button>
+    </footer>
+  </form>
+</dialog>
+```
+
+A dialog without a `.dialog-body` keeps the elements layer's flow, and scrolls as a whole.
 
 Close and Escape close a dialog opened by `command="show-modal"` with no script.
 

@@ -3,13 +3,31 @@
  * entry, whose layer statement names foundation.dialog after foundation.glyph, so the sheet orders
  * there wherever it is linked from; a component adopts it into its shadow root after the reset and
  * elements sheets. Self-layered and importing nothing. The elements layer draws the dialog itself,
- * its padding, border and surface; this sheet adds its header row and two widths. A dialog's Close
- * is a glyph button, from glyph-button.css, which a page links beside this one.
+ * its padding, border and surface; this sheet adds its header row, its column, and two widths. A
+ * dialog's Close is a glyph button, from glyph-button.css, which a page links beside this one.
  *
  * A dialog opened by an invoker, commandfor naming it and command="show-modal", holds a header row,
  * <header class="dialog-header">, its heading, then a Close glyph button, commandfor naming the
  * dialog and command="close". Close and Escape close the dialog by the platform alone; no script
  * runs. A heading with tabindex="-1", which the dialog focuses as it opens, draws no focus outline.
+ *
+ * A dialog holding a .dialog-body, as its child or as the child of a <form> that is the dialog's
+ * child, is a column: the header row, the body, then an optional .dialog-actions row, the form
+ * joining the column when it wraps the body and the actions. The column is as tall as its content,
+ * up to the modal dialog's own cap at the viewport; held there, the body scrolls and the header and
+ * actions stay in view, and the dialog itself never scrolls. A body whose children include
+ * .scroll-frame elements, from utilities.css, holds the dialog at that cap and doesn't scroll
+ * itself: its frames share the height its other children leave, equally, each scrolling inside.
+ *
+ *   <dialog class="dialog-wide">
+ *     <header class="dialog-header">…</header>
+ *     <form method="dialog">
+ *       <div class="dialog-body">…</div>
+ *       <footer class="dialog-actions">…</footer>
+ *     </form>
+ *   </dialog>
+ *
+ * A dialog without a .dialog-body keeps the elements layer's flow.
  */
 
 @layer foundation.dialog {
@@ -34,6 +52,57 @@
 
   .dialog-header > :is(h1, h2, h3, h4, h5, h6)[tabindex="-1"]:focus {
     outline: none;
+  }
+
+  /* An open dialog holding a .dialog-body, and the form wrapping that body, are flex columns. The
+     form shrinks with the dialog and fills it when the dialog is held; the header's --space-m is
+     the one step above it. */
+  dialog[open]:has(> .dialog-body, > form > .dialog-body),
+  dialog[open] > form:has(> .dialog-body) {
+    display: flex;
+    flex-direction: column;
+  }
+
+  dialog[open] > form:has(> .dialog-body) {
+    flex: 1 1 auto;
+    min-block-size: 0;
+    margin-block-start: 0;
+  }
+
+  /* A dialog's scrolling body: it fills the column's height the rows leave, and scrolls past it.
+     Its padding and scroll padding of --focus-reach keep a focused control's ring inside it, and
+     its negative margin of the same keeps its content in line with the header. */
+  .dialog-body {
+    flex: 1 1 auto;
+    overflow: auto;
+    padding: var(--focus-reach);
+    margin: calc(-1 * var(--focus-reach));
+    scroll-padding: var(--focus-reach);
+  }
+
+  /* A body holding .scroll-frame children: a flex column whose frames each take an equal share. */
+  .dialog-body:has(> .scroll-frame) {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .dialog-body > .scroll-frame {
+    flex-basis: 0;
+  }
+
+  /* A modal dialog whose body holds frames is held at the modal's cap on the viewport. */
+  dialog:modal:has(> .dialog-body > .scroll-frame, > form > .dialog-body > .scroll-frame) {
+    block-size: 100%;
+  }
+
+  /* A dialog's actions row, under its body: its buttons at the inline end, --space-s apart and
+     wrapping, with --space-m above it. */
+  .dialog-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--space-s);
+    margin-block-start: var(--space-m);
   }
 
   /* Two widths, each capped at the viewport less --space-s each side, and at 56rem. .dialog-wide

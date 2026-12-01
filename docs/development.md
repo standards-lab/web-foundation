@@ -25,7 +25,9 @@ The example pages, in `examples/`:
 - `hooks.html`: the five color hooks, at their fallbacks and overridden.
 - `utilities.html`: each utility class the foundation adds to v0.7.0's, and the motion sheet.
 - `dialogs.html`: Help and Settings glyph buttons opening a `.dialog-fit` and a `.dialog-wide`
-  dialog.
+  dialog, and two column dialogs: a record whose fields scroll in a `.dialog-body` between its
+  header and its `.dialog-actions`, inside one `<form>`, and a changes dialog whose body holds two
+  `.scroll-frame` lists.
 - `app.html`: an application page, `body.page-app`, main's one child a `.fixed-rows` on the full
   lines, its workspace a `.scroll-frame` between a fixed lede and status line.
 - `prose.html`: a reading page, `body.page-prose`.

@@ -12,6 +12,11 @@ All notable changes to `@standards-lab/web-foundation` are documented here. The 
   `.scroll-frame` children that share the rest equally and scroll inside. As the one child of
   `layout.css`'s `body.page-app > main`, or of a `.scroll-frame`, it is held to that host's height,
   so its toolbar, status bar, or input stays in view while its frame scrolls.
+- `dialog.css`'s `.dialog-body` and `.dialog-actions`: a dialog holding a `.dialog-body`, directly
+  or in a `<form>` that wraps the body and its actions, is a column held to the modal dialog's cap
+  on the viewport, its header and actions row in view while the body scrolls. A body holding
+  `.scroll-frame` children holds the dialog at that cap and shares it among the frames, equally,
+  each scrolling. A dialog without a `.dialog-body` keeps its layout.
 
 ### Changed
 

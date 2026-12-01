@@ -75,6 +75,8 @@ const DIALOG_STATES: [string, string, Step][] = [
   ["hint", "the Help hint shown", helpHint],
   ["help", "Help, a .dialog-fit, open", openDialog("help")],
   ["settings", "Settings, a .dialog-wide, open", openDialog("settings")],
+  ["record", "the record, a column whose fields scroll, open", openDialog("record")],
+  ["changes", "the changes, a column of two frames, open", openDialog("changes")],
 ];
 
 const dialogStates = (suffix: string, width: number): DescribedState[] =>
