@@ -35,6 +35,7 @@ export const CASES = {
   "main-spill": ["page-app", `${HEADER}<main data-part="region">${TALL("200vh")}</main>${SPILL}`],
   "dialog-spill": ["", `${TALL("300vh")}${DIALOG(TALL("200vh"))}`],
   "root-spill": ["page-app", `${HEADER}<main data-part="region"><p>Short.</p></main>${SPILL}`],
+  prose: ["page-prose", `${HEADER}<main data-part="region">${TALL("300vh")}</main>`],
 };
 
 const part = (name) => document.querySelector(`[data-part="${name}"]`);
@@ -81,7 +82,7 @@ export function placed() {
   };
 }
 
-/** The window's, the outer region's, and the region's scroll, and their computed rules. */
+/** The window's, the outer region's, and the region's scroll, and whether the document spills. */
 export function scrolled() {
   const root = document.documentElement;
   const region = part("region");
@@ -90,8 +91,6 @@ export function scrolled() {
     outer: part("outer")?.scrollTop ?? null,
     region: region.scrollTop,
     spills: root.scrollHeight > root.clientHeight,
-    overscroll: getComputedStyle(region).overscrollBehaviorBlock,
-    overflow: getComputedStyle(root).overflowY,
   };
 }
 

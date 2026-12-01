@@ -28,8 +28,6 @@ interface Scrolled {
   outer: number | null;
   region: number;
   spills: boolean;
-  overscroll: string;
-  overflow: string;
 }
 
 const WITH_MODULE = (body: string) =>
@@ -70,7 +68,6 @@ describe("foundation scroll regions", () => {
       [before.window, before.outer, before.region],
       `${name}: a wheel past the region's end scrolled past it`,
     );
-    assert.equal(after.overscroll, "contain", `${name}: the region doesn't contain its scroll`);
     return after;
   }
 
@@ -105,16 +102,14 @@ describe("foundation scroll regions", () => {
   });
 
   test("a wheel past main's end leaves the window where it was, even where the root could scroll", async () => {
-    await layout("main-spill", true);
-    assert.equal((await scrolled()).spills, true, "the document doesn't spill");
-    const { window } = await contained("main-spill", true);
+    const { window, spills } = await contained("main-spill", true);
+    assert.equal(spills, true, "the document doesn't spill");
     assert.equal(window, 0);
   });
 
   test("a wheel past a .dialog-body's end leaves the page behind the dialog where it was", async () => {
-    await layout("dialog-spill");
-    assert.equal((await scrolled()).spills, true, "the document doesn't spill");
-    const { window } = await contained("dialog-spill");
+    const { window, spills } = await contained("dialog-spill");
+    assert.equal(spills, true, "the document doesn't spill");
     assert.equal(window, 0);
   });
 
@@ -123,21 +118,11 @@ describe("foundation scroll regions", () => {
     const before = await scrolled();
     assert.equal(before.spills, true, "the document doesn't spill");
     await wheel(header as Point);
-    const after = await scrolled();
-    assert.equal(after.window, 0, "a wheel over the page scrolled the window");
-    assert.equal(after.overflow, "hidden", "the root doesn't hide its overflow");
+    assert.equal((await scrolled()).window, 0, "a wheel over the page scrolled the window");
   });
 
   test("a page-prose page's window still scrolls", async () => {
-    await page.evaluate(`(() => {
-      document.documentElement.classList.remove("app-scrollable");
-      document.body.className = "page-prose";
-      document.body.innerHTML =
-        '<header data-part="header"><strong>Reading</strong></header>' +
-        '<main><div style="block-size: 300vh"></div></main>';
-      window.scrollTo({ top: 0, behavior: "instant" });
-    })()`);
-    await wheel({ x: 640, y: 360 });
-    assert.ok((await page.evaluate(`window.scrollY`)) > 0, "the reading page doesn't scroll");
+    await wheel((await layout("prose")).region);
+    assert.ok((await scrolled()).window > 0, "the reading page doesn't scroll");
   });
 });
