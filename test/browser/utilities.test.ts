@@ -78,6 +78,7 @@ interface Measured {
   "frame-tall": Frame;
   "frame-short": Frame;
   "frame-long": Frame;
+  "frame-hidden": { placed: boolean; overscroll: string };
   "rows-two": Rows;
   "rows-short": Rows;
   alternatives: {

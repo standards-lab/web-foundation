@@ -79,6 +79,14 @@ export const MARKUP = `
   <div data-case="frame-tall">${frame("block-size: 8lh")}</div>
   <div data-case="frame-short">${fitted("short")}</div>
   <div data-case="frame-long">${fitted("x".repeat(60))}</div>
+  <div data-case="frame-hidden">
+    <div style="display: flex; flex-direction: column; block-size: 4lh">
+      <div class="scroll-frame" data-part="frame"
+        ><div style="block-size: 20lh"></div
+        ><span class="visually-hidden" data-part="label">A heading hidden at the end</span></div
+      >
+    </div>
+  </div>
   <div data-case="rows-two">${held(tallFrame(20) + tallFrame(10))}</div>
   <div data-case="rows-short">${held(tallFrame(1))}</div>
   <div data-case="alternatives">
@@ -203,6 +211,13 @@ export function measure(root) {
       scrollsAcross: frameElement.scrollWidth > frameElement.clientWidth,
       limit: box(find(root, name).firstElementChild, find(root, name)).width,
       line: line(frameElement),
+    };
+  }
+  {
+    const frameElement = find(root, "frame-hidden", "frame");
+    out["frame-hidden"] = {
+      placed: find(root, "frame-hidden", "label").offsetParent === frameElement,
+      overscroll: getComputedStyle(frameElement).overscrollBehaviorBlock,
     };
   }
   for (const name of ["rows-two", "rows-short"]) {

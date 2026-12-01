@@ -75,6 +75,11 @@ interface Measured {
   crowded: { "page-app": Laid; "page-prose": Laid };
   tall: { "page-app": Tall; "page-prose": Tall };
   rows: { one: Rows; two: Rows; short: Rows; nested: Rows };
+  regions: {
+    placed: { scroll: number; offsetParent: string | null };
+    spilled: { width: number };
+    overscroll: string;
+  };
 }
 interface Drop {
   selector: string;

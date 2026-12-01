@@ -131,6 +131,29 @@ const tall = (type) =>
     return out;
   });
 
+const PLACED =
+  `<section data-part="placed"><div style="block-size: 200vh"></div>` +
+  `<h2 class="visually-hidden" data-part="hidden">A hidden heading</h2></section>`;
+const SPILL =
+  `<div data-part="spill" style="position: absolute; inset-block-start: 300vh; ` +
+  `inline-size: 1px; block-size: 1px"></div>`;
+
+const regions = () =>
+  under("page-app", () => {
+    const main = part("main");
+    const root = document.documentElement;
+    main.insertAdjacentHTML("beforeend", PLACED);
+    const placed = {
+      scroll: root.scrollHeight,
+      offsetParent: part("hidden").offsetParent?.dataset.part ?? null,
+    };
+    part("placed").remove();
+    document.body.insertAdjacentHTML("beforeend", SPILL);
+    const spilled = { width: root.clientWidth };
+    part("spill").remove();
+    return { placed, spilled, overscroll: getComputedStyle(main).overscrollBehaviorBlock };
+  });
+
 const ROW = (name) => `<div data-part="${name}">${name}</div>`;
 const FRAME = (size) =>
   `<div class="scroll-frame" data-part="frame"><div style="block-size: ${size}"></div></div>`;
@@ -192,7 +215,8 @@ const rows = (markup) =>
 /**
  * Each page type's geometry, by type; each with a crowded header under crowded; each with tall
  * content, scrolled to its end, under tall; each fixed-rows case, its frames scrolled to their
- * end, under rows; and the tokens the probe reads, in px.
+ * end, under rows; a page-app page's main with a hidden heading past its foot, and its document
+ * with content spilling past the viewport, under regions; and the tokens the probe reads, in px.
  */
 export function measure() {
   const probe = part("probe");
@@ -211,6 +235,7 @@ export function measure() {
     crowded: Object.fromEntries(TYPES.map((type) => [type, crowded(type)])),
     tall: Object.fromEntries(TYPES.map((type) => [type, tall(type)])),
     rows: Object.fromEntries(Object.entries(ROWS).map(([name, markup]) => [name, rows(markup)])),
+    regions: regions(),
   };
 }
 

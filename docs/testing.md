@@ -73,6 +73,14 @@ why they are built as they are.
 - The fixed-rows cases replace main's content with one `.fixed-rows`; the utilities cases put one
   in a `.scroll-frame` held to 12 lines. The two frames' contents differ in height, so their equal
   shares show that a frame's share doesn't follow its content.
+- The scroll region cases wheel through the DevTools Protocol, as a mouse does, and wait twenty
+  frames for a smooth scroll to finish. Each wheel past a region's end follows a wheel that scrolls
+  the region, so a wheel the page never received can't pass. Main's case lets the root scroll
+  through a class in the fixture's own `app` layer, so `main`'s scroll containment, not the
+  page-app root's hidden overflow, must keep the window still.
+- In the drop cases, a `.visually-hidden` heading at a region's end measures the region's
+  positioning by the heading's offset parent, and content spilling past a page-app viewport
+  measures the root's hidden overflow by the root's width, which a scrollbar would narrow.
 - The control height case reads each control's rendered height before setting the token as its
   minimum, which would hold the control to it. A scope's probe must read what the root's reads with
   the scope's profile on the root, so no token keeps the root's values.
