@@ -25,6 +25,8 @@ The architecture pages that apply, in the architecture repository:
   means to bind; the foundation binds no key itself.
 - `architecture/standards/web-elemental/principles/dialog-focus.md`: `dialog.css` styles the
   focused heading an informational dialog opens on.
+- `architecture/standards/web-elemental/principles/scroll-regions.md`: `page-app`'s `main`,
+  `.fixed-rows` around `.scroll-frame`, and the dialog's scrolling body are its regions.
 
 ## Design
 
