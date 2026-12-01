@@ -1,6 +1,7 @@
 /*
- * The foundation's utilities sheet: scroll, table, list, text, frame, cell, row, quiet type and
- * hidden-label classes. Self-layered and importing nothing, so a shadow root adopts it alone.
+ * The foundation's utilities sheet: scroll, table, list, text, frame, fixed-rows, cell, row, quiet
+ * type and hidden-label classes. Self-layered and importing nothing, so a shadow root adopts it
+ * alone.
  */
 
 @layer foundation.utilities {
@@ -72,6 +73,24 @@
     grid-template-columns: minmax(0, 1fr);
     align-content: start;
     overflow: auto;
+  }
+
+  /* The fixed rows around a workspace's scrolling region: a flex column as tall as its host when
+     it is the host's one child, the host main in a page-app page (layout.css) or a .scroll-frame.
+     Each child keeps its own height, and each .scroll-frame child takes an equal share of the
+     height the others leave, scrolling inside. */
+  .fixed-rows {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .fixed-rows > .scroll-frame {
+    flex-basis: 0;
+  }
+
+  /* A .scroll-frame whose one child is a .fixed-rows holds it to the frame's height. */
+  .scroll-frame:has(> .fixed-rows:only-child) {
+    grid-template-rows: minmax(0, 1fr);
   }
 
   /* A cell as wide and tall as its widest alternative, so a change between them moves nothing:

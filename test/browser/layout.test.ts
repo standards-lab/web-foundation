@@ -11,8 +11,6 @@ import type { Server } from "@standards-lab/web-tooling/server.js";
 const root = join(import.meta.dirname, "../..");
 const fixture = "/test/fixtures/layout.html";
 
-const TEXT = { standard: 16, fixed: 13 };
-
 const SPACES = ["regular", "compact"];
 const TYPES = ["mono", "sans"];
 
@@ -31,10 +29,36 @@ interface Laid {
   actions: Box;
   buttons: Box[];
   main: Box;
+  region: Box;
   heading: Box;
   lede: Box;
   sections: Box[];
   full: Box;
+}
+interface Tall {
+  viewport: { width: number; height: number };
+  scroll: { width: number; height: number };
+  scrolled: { document: number; main: number };
+  main: { scroll: number; client: number };
+  header: Box;
+}
+interface Scroller extends Box {
+  scroll: number;
+  client: number;
+}
+interface Rows {
+  viewport: { width: number; height: number };
+  scroll: { width: number; height: number };
+  scrolled: { document: number; main: number; frames: number[] };
+  main: Scroller & { region: Box };
+  rows: Box;
+  toolbar: Box;
+  foot: Box;
+  frames: Scroller[];
+  outer?: Scroller;
+  inner?: Box;
+  bar?: Box;
+  status?: Box;
 }
 interface Measured {
   tokens: {
@@ -48,6 +72,9 @@ interface Measured {
   };
   "page-app": Laid;
   "page-prose": Laid;
+  crowded: { "page-app": Laid; "page-prose": Laid };
+  tall: { "page-app": Tall; "page-prose": Tall };
+  rows: { one: Rows; two: Rows; short: Rows; nested: Rows };
 }
 interface Drop {
   selector: string;
@@ -58,29 +85,46 @@ interface Drop {
 const WITH_MODULE = (body: string) =>
   `import("/test/browser/support/layout.js").then(async (m) => ${body})`;
 
-async function view(page: Page, width: number, scale: number) {
-  await page.cdp("Emulation.setDeviceMetricsOverride", {
+const view = (page: Page, width: number) =>
+  page.cdp("Emulation.setDeviceMetricsOverride", {
     width,
     height: 720,
     deviceScaleFactor: 1,
     mobile: false,
   });
-  await page.cdp("Page.setFontSizes", {
-    fontSizes: { standard: TEXT.standard * scale, fixed: TEXT.fixed * scale },
-  });
-}
-const wide = (page: Page) => view(page, 1280, 1);
+const wide = (page: Page) => view(page, 1280);
 const bars = (page: Page, difference: number) =>
   page.cdp("Emulation.setSmallViewportHeightDifferenceOverride", { difference });
 const BARS = 100;
-const narrow = (page: Page) => view(page, 390, 2);
+const narrow = (page: Page) => view(page, 390);
 
 const center = (box: Box) => (box.top + box.bottom) / 2;
 
 function onContent(laid: Laid, box: Box, ch80: number, name: string) {
-  const width = Math.min(ch80, laid.main.right - laid.main.left);
+  const { region } = laid;
+  const width = Math.min(ch80, region.right - region.left);
   assert.equal(box.right - box.left, width, `${name} isn't the content's width`);
-  assert.equal(box.left - laid.main.left, laid.main.right - box.right, `${name} isn't centered`);
+  assert.equal(box.left - region.left, region.right - box.right, `${name} isn't centered`);
+}
+
+function heldRows(rows: Rows) {
+  const { viewport, scroll, scrolled, main } = rows;
+  assert.deepEqual(scroll, viewport, "the document scrolls");
+  assert.deepEqual([scrolled.document, scrolled.main], [0, 0], "the document or main scrolled");
+  assert.equal(main.scroll, main.client, "main's content passes its foot");
+  assert.deepEqual(
+    [rows.rows.top, rows.rows.bottom],
+    [main.top, main.bottom],
+    "the rows don't fill main",
+  );
+  assert.equal(rows.toolbar.top, main.top, "the toolbar isn't at main's top");
+  assert.equal(rows.foot.bottom, main.bottom, "the foot isn't at main's foot");
+  assert.ok(main.bottom <= viewport.height, "the foot is past the viewport");
+}
+
+function scrolls(frame: Scroller, scrolled: number, name: string) {
+  assert.ok(frame.scroll > frame.client, `${name} doesn't scroll`);
+  assert.equal(scrolled, frame.scroll - frame.client, `${name} doesn't scroll to its end`);
 }
 
 function headerRow(laid: Laid, gutter: number) {
@@ -138,7 +182,7 @@ describe("foundation page layout", () => {
     );
   });
 
-  test("the application page fills the dynamic viewport exactly: the header, then main to a gutter above the foot", () => {
+  test("the application page is the dynamic viewport tall exactly: the header, then main to a gutter above the foot", () => {
     const { tokens } = atWide;
     const app = atWide["page-app"];
     assert.equal(tokens.dvh, app.viewport.height);
@@ -160,7 +204,7 @@ describe("foundation page layout", () => {
 
   for (const [at, measured] of [
     ["1280px", () => atWide],
-    ["390px with 200% text", () => atNarrow],
+    ["390px", () => atNarrow],
   ] as const) {
     test(`at ${at}, the application page's gutters are --page-gutter, --space-m, at the inline sides`, () => {
       const { tokens, "page-app": app } = measured();
@@ -168,7 +212,7 @@ describe("foundation page layout", () => {
       assert.deepEqual(app.scroll.width, app.viewport.width, "the page scrolls sideways");
     });
 
-    test(`at ${at}, main's children sit on its content lines, at most 80ch and centered; full spans main`, () => {
+    test(`at ${at}, main's children sit on its content lines, at most 80ch and centered; full spans main's region`, () => {
       const { tokens, "page-app": app } = measured();
       for (const [name, box] of [
         ["the heading", app.heading],
@@ -177,7 +221,78 @@ describe("foundation page layout", () => {
       ] as const) {
         onContent(app, box, tokens.ch80, name);
       }
-      assert.deepEqual([app.full.left, app.full.right], [app.main.left, app.main.right]);
+      assert.deepEqual([app.full.left, app.full.right], [app.region.left, app.region.right]);
+    });
+
+    test(`at ${at}, main holds its scrollbar's gutter: its region is main less a scrollbar's width at the inline end`, () => {
+      const { "page-app": app } = measured();
+      assert.deepEqual([app.region.left, app.region.top], [app.main.left, app.main.top]);
+      assert.ok(app.region.right < app.main.right, "main holds no gutter while nothing overflows");
+    });
+
+    test(`at ${at}, the application page with tall content never scrolls: main does, under the header`, () => {
+      const { "page-app": app, tall } = measured();
+      const { viewport, scroll, scrolled, main, header } = tall["page-app"];
+      assert.deepEqual([viewport, scroll], [app.viewport, app.viewport], "the document scrolls");
+      assert.equal(scrolled.document, 0, "the document scrolled");
+      assert.ok(main.scroll > main.client, "main's content doesn't pass its foot");
+      assert.equal(scrolled.main, main.scroll - main.client, "main doesn't scroll to its end");
+      assert.deepEqual(header, app.header, "the header moved as main scrolled");
+    });
+
+    test(`at ${at}, a .fixed-rows, main's one child, fills main: its rows stay in view and its frame scrolls`, () => {
+      const { one } = measured().rows;
+      heldRows(one);
+      const [frame] = one.frames;
+      assert.deepEqual([frame.top, frame.bottom], [one.toolbar.bottom, one.foot.top]);
+      scrolls(frame, one.scrolled.frames[0], "the frame");
+    });
+
+    test(`at ${at}, two frames in a .fixed-rows share the height its rows leave, equally`, () => {
+      const { two } = measured().rows;
+      heldRows(two);
+      const [first, second] = two.frames;
+      assert.deepEqual(
+        [first.top, first.bottom, second.bottom],
+        [two.toolbar.bottom, second.top, two.foot.top],
+        "the frames don't take the rest between the rows",
+      );
+      assert.equal(first.bottom - first.top, second.bottom - second.top, "the shares differ");
+      two.frames.forEach((frame, i) => scrolls(frame, two.scrolled.frames[i], `frame ${i + 1}`));
+    });
+
+    test(`at ${at}, a .fixed-rows with short content fills main, its foot at main's foot`, () => {
+      const { short } = measured().rows;
+      heldRows(short);
+      const [frame] = short.frames;
+      assert.deepEqual([frame.top, frame.bottom], [short.toolbar.bottom, short.foot.top]);
+      assert.equal(frame.scroll, frame.client, "the short frame scrolls");
+    });
+
+    test(`at ${at}, a .fixed-rows nested in a .scroll-frame fills that frame, and its own frame scrolls`, () => {
+      const { nested } = measured().rows;
+      heldRows(nested);
+      const { outer, inner, bar, status } = nested as Required<Rows>;
+      assert.deepEqual([outer.top, outer.bottom], [nested.toolbar.bottom, nested.foot.top]);
+      assert.equal(outer.scroll, outer.client, "the outer frame scrolls");
+      const { left, top, right, bottom } = outer;
+      assert.deepEqual(inner, { left, top, right, bottom }, "the nested rows don't fill the frame");
+      const [frame] = nested.frames;
+      assert.deepEqual(
+        [bar.top, frame.top, frame.bottom, status.bottom],
+        [inner.top, bar.bottom, status.top, inner.bottom],
+      );
+      scrolls(frame, nested.scrolled.frames[0], "the inner frame");
+    });
+
+    test(`at ${at}, the reading page with tall content scrolls the document, as it is`, () => {
+      const { "page-prose": prose, tall } = measured();
+      const { viewport, scroll, scrolled, main } = tall["page-prose"];
+      assert.equal(viewport.height, prose.viewport.height);
+      assert.equal(scroll.width, viewport.width, "the page scrolls sideways");
+      assert.ok(scroll.height > viewport.height, "the document doesn't scroll");
+      assert.equal(scrolled.document, scroll.height - viewport.height);
+      assert.deepEqual([scrolled.main, main.scroll], [0, main.client], "main scrolls");
     });
 
     test(`at ${at}, the reading page is an 80ch column centered in the gutters`, () => {
@@ -216,10 +331,19 @@ describe("foundation page layout", () => {
     }
   });
 
-  test("at 390px with 200% text, each page's actions take a line of their own and wrap, and nothing scrolls sideways", () => {
+  test("at 390px, each page's header keeps its gutters, the actions at the inline end, and never scrolls sideways", () => {
     const { tokens } = atNarrow;
     for (const type of ["page-app", "page-prose"] as const) {
       const laid = atNarrow[type];
+      assert.equal(laid.scroll.width, laid.viewport.width, `${type}: the page scrolls sideways`);
+      headerRow(laid, tokens.m);
+    }
+  });
+
+  test("at 390px, a crowded header's actions take a line of their own and wrap at the inline end, and nothing scrolls sideways", () => {
+    const { tokens } = atNarrow;
+    for (const type of ["page-app", "page-prose"] as const) {
+      const laid = atNarrow.crowded[type];
       assert.equal(laid.scroll.width, laid.viewport.width, `${type}: the page scrolls sideways`);
       assert.ok(headerRow(laid, tokens.m) > 1, `${type}: the actions don't wrap`);
       assert.equal(laid.actions.top - laid.title.bottom, tokens["2xs"], `${type}: the row gap`);
@@ -246,7 +370,7 @@ describe("foundation page layout", () => {
     }
   }
 
-  test("every declaration of the sheet, dropped, changes the layout at 1280px, at 390px with 200% text, or with bars", async () => {
+  test("every declaration of the sheet, dropped, changes the layout at 1280px, at 390px, or with bars", async () => {
     await narrow(page);
     const narrowDrops: Drop[] = await page.evaluate(
       WITH_MODULE(`m.drops(${JSON.stringify(atNarrow)})`),

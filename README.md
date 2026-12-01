@@ -18,9 +18,9 @@ The build lives only in the tag's tree, so the tag installs with no build step, 
 has no scripts. Install it by the tag:
 
 ```
-pnpm add github:standards-lab/web-foundation#v0.4.0
-bun add github:standards-lab/web-foundation#v0.4.0
-npm install --allow-git=root github:standards-lab/web-foundation#v0.4.0
+pnpm add github:standards-lab/web-foundation#v0.5.0
+bun add github:standards-lab/web-foundation#v0.5.0
+npm install --allow-git=root github:standards-lab/web-foundation#v0.5.0
 ```
 
 npm 12 refuses git dependencies unless `--allow-git` allows them; `root` allows the ones the

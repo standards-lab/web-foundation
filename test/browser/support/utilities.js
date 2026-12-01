@@ -13,6 +13,7 @@ export const ADDED_UTILITIES = [
   "text-break",
   "text-truncate",
   "scroll-frame",
+  "fixed-rows",
   "alternatives",
   "head-row",
   "head-name",
@@ -34,6 +35,14 @@ export const ADOPTED = [
 const frame = (style) =>
   `<div style="display: flex; flex-direction: column; ${style}">` +
   `<div class="scroll-frame"><div>1<br />2<br />3<br />4</div></div></div>`;
+
+const held = (rows) =>
+  `<div style="display: flex; flex-direction: column; block-size: 12lh">` +
+  `<div class="scroll-frame" data-part="outer"><div class="fixed-rows" data-part="rows">` +
+  `<div data-part="bar">Bar</div>${rows}<div data-part="foot">Foot</div></div></div></div>`;
+
+const tallFrame = (lines) =>
+  `<div class="scroll-frame" data-part="frame"><div style="block-size: ${lines}lh"></div></div>`;
 
 const fitted = (text) =>
   `<div style="inline-size: 20ch"><div style="inline-size: fit-content">` +
@@ -70,6 +79,8 @@ export const MARKUP = `
   <div data-case="frame-tall">${frame("block-size: 8lh")}</div>
   <div data-case="frame-short">${fitted("short")}</div>
   <div data-case="frame-long">${fitted("x".repeat(60))}</div>
+  <div data-case="rows-two">${held(tallFrame(20) + tallFrame(10))}</div>
+  <div data-case="rows-short">${held(tallFrame(1))}</div>
   <div data-case="alternatives">
     <span class="alternatives" data-part="cell"
       ><span data-part="shown">Send</span
@@ -192,6 +203,21 @@ export function measure(root) {
       scrollsAcross: frameElement.scrollWidth > frameElement.clientWidth,
       limit: box(find(root, name).firstElementChild, find(root, name)).width,
       line: line(frameElement),
+    };
+  }
+  for (const name of ["rows-two", "rows-short"]) {
+    const host = find(root, name);
+    const scroller = (element) => ({
+      ...box(element, host),
+      scrollsDown: element.scrollHeight > element.clientHeight,
+    });
+    out[name] = {
+      host: box(host.firstElementChild, host),
+      outer: scroller(find(root, name, "outer")),
+      rows: box(find(root, name, "rows"), host),
+      bar: box(find(root, name, "bar"), host),
+      foot: box(find(root, name, "foot"), host),
+      frames: [...host.querySelectorAll('[data-part="frame"]')].map(scroller),
     };
   }
   {

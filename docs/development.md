@@ -25,8 +25,11 @@ The example pages, in `examples/`:
 - `hooks.html`: the five color hooks, at their fallbacks and overridden.
 - `utilities.html`: each utility class the foundation adds to v0.7.0's, and the motion sheet.
 - `dialogs.html`: Help and Settings glyph buttons opening a `.dialog-fit` and a `.dialog-wide`
-  dialog.
-- `app.html`: an application page, `body.page-app`, its workspace on the full lines.
+  dialog, and two column dialogs: a record whose fields scroll in a `.dialog-body` between its
+  header and its `.dialog-actions`, inside one `<form>`, and a changes dialog whose body holds two
+  `.scroll-frame` lists.
+- `app.html`: an application page, `body.page-app`, whose `main` holds one `.fixed-rows` on the
+  full lines: a `.scroll-frame` workspace between a fixed lede and a fixed status line.
 - `prose.html`: a reading page, `body.page-prose`.
 
 The application and reading pages take their layout from `layout.css`, each with Help and
@@ -36,9 +39,9 @@ loopback address and prints each page's URL; the pages load `dist/`, which the t
 
 `mise run screenshots` captures the tools page, the hooks page, the utilities page with its motion
 held midway and under reduced motion, the dialogs page at 390px and wide with the Help hint shown
-and each dialog open, the application page's screen and the reading page whole at 390px with the
-text at 200% and wide, the formatters page, and the specimen narrowed to the color profile and
-its backup, each light and dark, on `page-full.css`. It runs the `web-screenshots` bin of
+and each dialog open, the application page's screen and the reading page whole at 390px and wide,
+the formatters page, and the specimen narrowed to the color profile and its backup, each light and
+dark, on `page-full.css`. It runs the `web-screenshots` bin of
 [web-tooling](https://github.com/standards-lab/web-tooling), the devDependency the browser tier's
 driver and server also come from, over the capture description in
 `scripts/screenshots.config.ts`, and passes its arguments on. With none it captures the default

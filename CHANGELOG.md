@@ -4,12 +4,30 @@ All notable changes to `@standards-lab/web-foundation` are documented here. The 
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the package adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.5.0] - 2026-12-01
+
+This minor release breaks a page that relies on `body.page-app`'s document scroll: the page is now
+exactly the viewport's height, and `main` is its scroll region, so content past the screen scrolls
+inside `main` rather than the document.
+
+### Added
+
+- `utilities.css` adds `.fixed-rows`, a flex column whose children keep their own heights while
+  its `.scroll-frame` children share the remaining height equally and scroll inside it. As the one
+  child of `layout.css`'s `body.page-app > main`, or of a `.scroll-frame`, it is held to that
+  host's height, so its toolbar, status bar, or input stays in view while its frames scroll.
+- `dialog.css` adds `.dialog-body` and `.dialog-actions`. A dialog holding a `.dialog-body`,
+  directly or in a `<form>` that wraps the body and its actions, is a column no taller than the
+  modal dialog's cap on the viewport, whose header and actions row stay in view while the body
+  scrolls. A body holding `.scroll-frame` children holds the dialog at that cap and shares the
+  height equally among the frames, each scrolling. A dialog without a `.dialog-body` keeps its
+  layout.
 
 ### Changed
 
-- The repository's tooling takes marathon 0.25.0, chrome-headless-shell 158.0.8127.88,
-  `@types/node` 26.6.11, ESLint 10.16.0, eslint-plugin-boundaries 7.4.5, and jdx/mise-action v5.4.0.
+- The repository's tooling takes marathon 0.25.0, Node.js 26.14.0, pnpm 12.25.1,
+  chrome-headless-shell 158.0.8127.88, `@types/node` 26.6.11, ESLint 10.16.0,
+  eslint-plugin-boundaries 7.4.5, globals 17.15.0, and jdx/mise-action v5.4.0.
 - The repository's tasks take the agent-separation layout: `check` is a file task in `mise-tasks/`
   that runs the step scripts in `scripts/check/` in order, stopping at the first failure; the
   `lint`, `types`, `test`, and `preflight` tasks are gone, and under `MISE_ENV=agent`, which the
@@ -24,6 +42,13 @@ All notable changes to `@standards-lab/web-foundation` are documented here. The 
   and CI and the release's check allow them, in a step before the check, on the Ubuntu runner.
 - The browser tier takes web-tooling 0.2.1, which adds macOS support to `launch()`, unisolated
   there; this repository's development stays Linux-only, its chrome-headless-shell pin linux-x64.
+- `layout.css`'s `body.page-app` is exactly the dynamic viewport's height, where it was at least
+  that tall, so the document never scrolls: `main` is the page's scroll region, with its
+  scrollbar's gutter reserved, and the header stays in place. A page whose workspace takes the
+  rest of `main` sets `grid-template-rows: auto minmax(0, 1fr)`. `body.page-prose` keeps the
+  document's scroll.
+- The browser tests and the screenshots take their narrow case at 390px with the text at 100%,
+  in place of 200%.
 
 ## [0.4.0] - 2026-11-19
 
@@ -173,6 +198,7 @@ the default color profile is now GitHub, and `flexoki` and `primer` are gone.
 - Releases by tag: each `v<version>` tag marks a pack commit whose tree is the pack, the build
   included, and whose one parent is main's merge commit; its GitHub release carries the tarball.
 
+[0.5.0]: https://github.com/standards-lab/web-foundation/releases/tag/v0.5.0
 [0.4.0]: https://github.com/standards-lab/web-foundation/releases/tag/v0.4.0
 [0.3.0]: https://github.com/standards-lab/web-foundation/releases/tag/v0.3.0
 [0.2.0]: https://github.com/standards-lab/web-foundation/releases/tag/v0.2.0

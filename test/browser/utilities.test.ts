@@ -41,6 +41,17 @@ interface Frame {
   limit: number;
   line: number;
 }
+interface Scroller extends Box {
+  scrollsDown: boolean;
+}
+interface Rows {
+  host: Box;
+  outer: Scroller;
+  rows: Box;
+  bar: Box;
+  foot: Box;
+  frames: Scroller[];
+}
 interface Head {
   row: Box;
   name: Box;
@@ -67,6 +78,8 @@ interface Measured {
   "frame-tall": Frame;
   "frame-short": Frame;
   "frame-long": Frame;
+  "rows-two": Rows;
+  "rows-short": Rows;
   alternatives: {
     cell: Box;
     shown: Box;
@@ -203,6 +216,37 @@ describe("foundation utilities and motion", () => {
     assert.equal(short.scrollsAcross, false);
     assert.equal(long.frame.width, long.limit);
     assert.equal(long.scrollsAcross, true);
+  });
+
+  test(".fixed-rows, a .scroll-frame's one child, fills the frame; its frames share the rest, equally, and scroll", () => {
+    const { host, outer, rows, bar, foot, frames } = light["rows-two"];
+    assert.deepEqual([outer.top, outer.height], [host.top, host.height]);
+    assert.equal(outer.scrollsDown, false, "the outer frame scrolls");
+    assert.deepEqual([rows.top, rows.height], [outer.top, outer.height], "the rows don't fill");
+    const [first, second] = frames;
+    assert.deepEqual(
+      [bar.top, first.top, second.top, foot.top, foot.top + foot.height],
+      [
+        rows.top,
+        bar.top + bar.height,
+        first.top + first.height,
+        second.top + second.height,
+        rows.top + rows.height,
+      ],
+      "the rows and frames don't stack from top to foot",
+    );
+    assert.equal(first.height, second.height, "the shares differ");
+    assert.deepEqual(
+      frames.map((frame) => frame.scrollsDown),
+      [true, true],
+    );
+  });
+
+  test(".fixed-rows with short content fills its .scroll-frame, its foot at the frame's foot", () => {
+    const { outer, rows, foot, frames } = light["rows-short"];
+    assert.deepEqual([rows.top, rows.height], [outer.top, outer.height], "the rows don't fill");
+    assert.equal(foot.top + foot.height, rows.top + rows.height, "the foot isn't at the foot");
+    assert.equal(frames[0].scrollsDown, false, "the short frame scrolls");
   });
 
   test(".alternatives is as wide as its widest alternative, and the hidden one isn't shown", () => {

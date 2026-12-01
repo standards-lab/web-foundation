@@ -100,6 +100,11 @@ table classes the patterns components restate:
 - `.scroll-frame`, inside a host that is a flex column (`display: flex; flex-direction:
   column`): as tall as its content, scrolling inside once the host is held shorter, filling a host
   held taller, and as wide as its content in a shrink-to-fit parent, never wider than the parent.
+- `.fixed-rows`: a flex column that keeps rows such as a toolbar, a status bar, or an input in
+  view around the region that scrolls. As the one child of `main` in a `page-app` page, or of a
+  `.scroll-frame`, it is as tall as that host. Each child keeps its own height, and each
+  `.scroll-frame` child takes an equal share of the height the others leave and scrolls inside it.
+  The consumer sets its spacing.
 - `.alternatives`: a cell as wide as its widest child, each stacked in one place; a child marked
   `aria-hidden="true"` keeps its space but isn't shown.
 - `.head-row` around `.head-name` and `.head-end`: the name grows to its own width, the label sits
@@ -130,8 +135,37 @@ statement after the utilities, before `foundation.motion`.
 - `.dialog-header`, a dialog's first child: its heading at the inline start and a Close glyph
   button (`commandfor` the dialog, `command="close"`) at the end, `--space-m` above the content. A
   heading with `tabindex="-1"` that takes focus as the dialog opens draws no outline.
+- `.dialog-body` and `.dialog-actions` make a dialog a column of the header row, the body, and an
+  optional actions row, whose buttons sit at the inline end, `--space-s` apart and wrapping,
+  `--space-m` under the body. The body is a child of the dialog, or of a `<form>` that is the
+  dialog's child; the form then joins the column, so the fields and the submit row stay one form.
+  The column is as tall as its content, up to the modal dialog's own cap on the viewport. At the
+  cap, the body scrolls, the header and actions stay in view, and the dialog itself never scrolls.
+  The body's padding of `--focus-reach`, offset by an equal negative margin, keeps a focused
+  control's ring inside the body while its content lines up with the header.
+- A `.dialog-body` whose children include `.scroll-frame` elements, from `utilities.css`, holds a
+  modal dialog at its cap and doesn't scroll itself; its frames share equally the height its other
+  children leave, and each scrolls inside.
 - `.dialog-wide` is the viewport less `--space-s` each side, up to 56rem; `.dialog-fit` is as wide
   as its content, up to the same cap.
+
+```html
+<dialog id="record" class="dialog-wide" aria-labelledby="record-title">
+  <header class="dialog-header">
+    <h2 id="record-title">Edit the record</h2>
+    <!-- Close, a glyph button: commandfor="record" command="close" -->
+  </header>
+  <form method="dialog">
+    <div class="dialog-body"><!-- the fields, the first with autofocus --></div>
+    <footer class="dialog-actions">
+      <button type="submit" value="cancel">Cancel</button>
+      <button type="submit" value="save">Save</button>
+    </footer>
+  </form>
+</dialog>
+```
+
+A dialog without a `.dialog-body` keeps the elements layer's flow, and scrolls as a whole.
 
 Close and Escape close a dialog opened by `command="show-modal"` with no script.
 
@@ -140,19 +174,21 @@ page type by its body's class; a page with neither lays itself out. Its layer, `
 is named in both entries' layer statement after `foundation.dialog`, before `foundation.motion`.
 No script measures anything.
 
-- `body.page-app`, an application page: one screen, the header row over `main`, at least the
-  dynamic viewport tall, `main` taking every row the header leaves. `--page-gutter` (by default
-  `--space-m`, set on the body) spaces the inline sides and the block end. `main` is a grid with
-  the named column lines `content`, at most 80ch and centered, where every child sits, and `full`,
-  the whole width between the gutters, where a page places a child itself (`grid-column: full`).
-  Its rows pack at the top; a page whose workspace takes the rest sets `grid-template-rows: auto
-  1fr` on `main`.
+- `body.page-app`, an application page: one screen, the header row over `main`, exactly the dynamic
+  viewport tall, so the document never scrolls; `main` takes every row the header leaves and is the
+  page's scroll region, with its scrollbar's gutter reserved. `--page-gutter` (by default
+  `--space-m`, set on the body) spaces the inline sides and the block end. `main` is a grid with the
+  named column lines `content`, at most 80ch and centered, where every child sits, and `full`, the
+  whole width between the gutters, where a page places a child itself (`grid-column: full`). Its
+  rows pack at the top, and content past its foot scrolls within `main`. A `main` whose one child is
+  a `.fixed-rows` holds it to `main`'s height, so its rows stay in view and its frames scroll; a
+  page whose workspace is some other child that takes the rest sets `grid-template-rows: auto
+  minmax(0, 1fr)` on `main`, holding the workspace to `main`'s height.
 - `body.page-prose`, a reading page: `main` an 80ch column centered inside the gutters, its
   sections `--space-xl` apart, with `--space-2xl` below it.
 - In both, `body > header` is a row: the page's name or nav at the inline start and a
   `.header-actions` group of glyph buttons at the inline end. Where the group doesn't fit beside
-  the name, as at 200% text in a 390px viewport, it takes a line of its own and its buttons wrap,
-  so the page never scrolls sideways.
+  the name, it takes a line of its own and its buttons wrap, so the page never scrolls sideways.
 
 A package outside the foundation adds a profile as a built-in unit does: a sheet that declares
 its facet's tokens in one `:where([data-<attribute>="<name>"])` block inside that facet's layer,
