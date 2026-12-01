@@ -28,8 +28,8 @@ The example pages, in `examples/`:
   dialog, and two column dialogs: a record whose fields scroll in a `.dialog-body` between its
   header and its `.dialog-actions`, inside one `<form>`, and a changes dialog whose body holds two
   `.scroll-frame` lists.
-- `app.html`: an application page, `body.page-app`, main's one child a `.fixed-rows` on the full
-  lines, its workspace a `.scroll-frame` between a fixed lede and status line.
+- `app.html`: an application page, `body.page-app`, whose `main` holds one `.fixed-rows` on the
+  full lines: a `.scroll-frame` workspace between a fixed lede and a fixed status line.
 - `prose.html`: a reading page, `body.page-prose`.
 
 The application and reading pages take their layout from `layout.css`, each with Help and

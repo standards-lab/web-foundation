@@ -14,7 +14,7 @@ and elements layer.
   wins over all of them. `layout.css` lays out `body` alone, so no shadow root adopts it.
 - **The page entries' layer order** puts meta before structure and utilities, so a `.button` that
   is also `.scroll-y` or `.field` computes as in v0.7.0.
-- **The application page is `100dvh` tall at least**, not the reset's `100svh`, the smallest
+- **The application page is exactly `100dvh` tall**, not the reset's `100svh`, the smallest
   viewport's, which would leave a strip below main whenever the browser's bars retract. Its
   column is the grid's implicit one, unlike its source's `minmax(0, 1fr)`: main's tracks' least
   sizes are zero, so nothing in main widens it, and the header's widest item never reaches the

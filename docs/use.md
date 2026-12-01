@@ -100,10 +100,11 @@ table classes the patterns components restate:
 - `.scroll-frame`, inside a host that is a flex column (`display: flex; flex-direction:
   column`): as tall as its content, scrolling inside once the host is held shorter, filling a host
   held taller, and as wide as its content in a shrink-to-fit parent, never wider than the parent.
-- `.fixed-rows`: a flex column of fixed rows around the region that scrolls, a toolbar, a status
-  bar, an input, as tall as its host when it is the host's one child: `main` in a `page-app` page
-  or a `.scroll-frame`. Each child keeps its own height, and each `.scroll-frame` child takes an
-  equal share of the height the others leave and scrolls inside it. Its spacing is the consumer's.
+- `.fixed-rows`: a flex column that keeps rows such as a toolbar, a status bar, or an input in
+  view around the region that scrolls. As the one child of `main` in a `page-app` page, or of a
+  `.scroll-frame`, it is as tall as that host. Each child keeps its own height, and each
+  `.scroll-frame` child takes an equal share of the height the others leave and scrolls inside it.
+  The consumer sets its spacing.
 - `.alternatives`: a cell as wide as its widest child, each stacked in one place; a child marked
   `aria-hidden="true"` keeps its space but isn't shown.
 - `.head-row` around `.head-name` and `.head-end`: the name grows to its own width, the label sits
@@ -134,17 +135,17 @@ statement after the utilities, before `foundation.motion`.
 - `.dialog-header`, a dialog's first child: its heading at the inline start and a Close glyph
   button (`commandfor` the dialog, `command="close"`) at the end, `--space-m` above the content. A
   heading with `tabindex="-1"` that takes focus as the dialog opens draws no outline.
-- `.dialog-body` and `.dialog-actions` make a dialog a column: the header row, the body, then the
-  actions row, its buttons at the inline end, `--space-s` apart and wrapping, `--space-m` under the
-  body. The body is the dialog's child, or the child of a `<form>` that is, and then the form joins
-  the column, so a form's fields and its submit row stay one form. The column is as tall as its
-  content, up to the modal dialog's own cap on the viewport; held there, the body scrolls, the
-  header and actions stay in view, and the dialog never scrolls. The body's padding of
-  `--focus-reach`, offset by a negative margin, keeps a focused control's ring inside it while
-  its content lines up with the header. The actions row is optional.
+- `.dialog-body` and `.dialog-actions` make a dialog a column of the header row, the body, and an
+  optional actions row, whose buttons sit at the inline end, `--space-s` apart and wrapping,
+  `--space-m` under the body. The body is a child of the dialog, or of a `<form>` that is the
+  dialog's child; the form then joins the column, so the fields and the submit row stay one form.
+  The column is as tall as its content, up to the modal dialog's own cap on the viewport. At the
+  cap, the body scrolls, the header and actions stay in view, and the dialog itself never scrolls.
+  The body's padding of `--focus-reach`, offset by an equal negative margin, keeps a focused
+  control's ring inside the body while its content lines up with the header.
 - A `.dialog-body` whose children include `.scroll-frame` elements, from `utilities.css`, holds a
-  modal dialog at its cap and doesn't scroll itself; its frames share the height its other
-  children leave, equally, and each scrolls inside.
+  modal dialog at its cap and doesn't scroll itself; its frames share equally the height its other
+  children leave, and each scrolls inside.
 - `.dialog-wide` is the viewport less `--space-s` each side, up to 56rem; `.dialog-fit` is as wide
   as its content, up to the same cap.
 
@@ -173,16 +174,16 @@ page type by its body's class; a page with neither lays itself out. Its layer, `
 is named in both entries' layer statement after `foundation.dialog`, before `foundation.motion`.
 No script measures anything.
 
-- `body.page-app`, an application page: one screen, the header row over `main`, exactly the
-  dynamic viewport tall, so the document never scrolls; `main` takes every row the header leaves
-  and is the page's scroll region, its scrollbar's gutter held. `--page-gutter` (by default
-  `--space-m`, set on the body) spaces the inline sides and the block end. `main` is a grid with
-  the named column lines `content`, at most 80ch and centered, where every child sits, and `full`,
-  the whole width between the gutters, where a page places a child itself (`grid-column: full`).
-  Its rows pack at the top, and what passes its foot scrolls in `main`. A `main` whose one child
-  is a `.fixed-rows` holds it to `main`'s height, so its rows stay in view and its frames scroll;
-  a page whose workspace is some other child that takes the rest sets
-  `grid-template-rows: auto minmax(0, 1fr)` on `main`, holding the workspace to `main`'s height.
+- `body.page-app`, an application page: one screen, the header row over `main`, exactly the dynamic
+  viewport tall, so the document never scrolls; `main` takes every row the header leaves and is the
+  page's scroll region, with its scrollbar's gutter reserved. `--page-gutter` (by default
+  `--space-m`, set on the body) spaces the inline sides and the block end. `main` is a grid with the
+  named column lines `content`, at most 80ch and centered, where every child sits, and `full`, the
+  whole width between the gutters, where a page places a child itself (`grid-column: full`). Its
+  rows pack at the top, and content past its foot scrolls within `main`. A `main` whose one child is
+  a `.fixed-rows` holds it to `main`'s height, so its rows stay in view and its frames scroll; a
+  page whose workspace is some other child that takes the rest sets `grid-template-rows: auto
+  minmax(0, 1fr)` on `main`, holding the workspace to `main`'s height.
 - `body.page-prose`, a reading page: `main` an 80ch column centered inside the gutters, its
   sections `--space-xl` apart, with `--space-2xl` below it.
 - In both, `body > header` is a row: the page's name or nav at the inline start and a

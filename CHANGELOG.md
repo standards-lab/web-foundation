@@ -8,15 +8,16 @@ All notable changes to `@standards-lab/web-foundation` are documented here. The 
 
 ### Added
 
-- `utilities.css`'s `.fixed-rows`: a flex column whose children keep their own heights, around
-  `.scroll-frame` children that share the rest equally and scroll inside. As the one child of
-  `layout.css`'s `body.page-app > main`, or of a `.scroll-frame`, it is held to that host's height,
-  so its toolbar, status bar, or input stays in view while its frame scrolls.
-- `dialog.css`'s `.dialog-body` and `.dialog-actions`: a dialog holding a `.dialog-body`, directly
-  or in a `<form>` that wraps the body and its actions, is a column held to the modal dialog's cap
-  on the viewport, its header and actions row in view while the body scrolls. A body holding
-  `.scroll-frame` children holds the dialog at that cap and shares it among the frames, equally,
-  each scrolling. A dialog without a `.dialog-body` keeps its layout.
+- `utilities.css` adds `.fixed-rows`, a flex column whose children keep their own heights while
+  its `.scroll-frame` children share the remaining height equally and scroll inside it. As the one
+  child of `layout.css`'s `body.page-app > main`, or of a `.scroll-frame`, it is held to that
+  host's height, so its toolbar, status bar, or input stays in view while its frames scroll.
+- `dialog.css` adds `.dialog-body` and `.dialog-actions`. A dialog holding a `.dialog-body`,
+  directly or in a `<form>` that wraps the body and its actions, is a column no taller than the
+  modal dialog's cap on the viewport, whose header and actions row stay in view while the body
+  scrolls. A body holding `.scroll-frame` children holds the dialog at that cap and shares the
+  height equally among the frames, each scrolling. A dialog without a `.dialog-body` keeps its
+  layout.
 
 ### Changed
 
@@ -37,12 +38,13 @@ All notable changes to `@standards-lab/web-foundation` are documented here. The 
   and CI and the release's check allow them, in a step before the check, on the Ubuntu runner.
 - The browser tier takes web-tooling 0.2.1, which adds macOS support to `launch()`, unisolated
   there; this repository's development stays Linux-only, its chrome-headless-shell pin linux-x64.
-- `layout.css`'s `body.page-app` is exactly the dynamic viewport tall, not at least, so the
-  document never scrolls: `main` is the page's scroll region, its scrollbar's gutter held, and the
-  header stays in place. A page whose workspace takes the rest of `main` sets
-  `grid-template-rows: auto minmax(0, 1fr)`. `body.page-prose` keeps the document's scroll.
-- The narrow case is 390px with the text at 100%, in the browser tests and the screenshots, in
-  place of 390px with the text at 200%.
+- `layout.css`'s `body.page-app` is exactly the dynamic viewport's height, where it was at least
+  that tall, so the document never scrolls: `main` is the page's scroll region, with its
+  scrollbar's gutter reserved, and the header stays in place. A page whose workspace takes the
+  rest of `main` sets `grid-template-rows: auto minmax(0, 1fr)`. `body.page-prose` keeps the
+  document's scroll.
+- The browser tests and the screenshots take their narrow case at 390px with the text at 100%,
+  in place of 200%.
 
 ## [0.4.0] - 2026-11-19
 
