@@ -12,10 +12,10 @@ All notable changes to `@standards-lab/web-foundation` are documented here. The 
   `.dialog-body` are positioned, so an absolutely positioned descendant, such as a
   `.visually-hidden` heading, is placed and clipped inside the region. Such a heading at the end
   of a long region no longer lengthens the document past the viewport.
-- The same three regions contain their scroll: a wheel or swipe past a region's end no longer
-  scrolls the region around it, the dialog, or the page.
-- A `body.page-app` page's root hides its overflow, so nothing scrolls the window, even when
-  content spills past the viewport. `body.page-prose` keeps the document's scroll.
+- The same three regions set `overscroll-behavior: contain`, so a wheel or swipe past a region's
+  end no longer scrolls the region around it, the dialog, or the page.
+- A `body.page-app` page's root hides its overflow, so the window never scrolls, even when content
+  spills past the viewport. `body.page-prose` keeps the document's scroll.
 
 ### Changed
 
