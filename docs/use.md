@@ -100,6 +100,9 @@ table classes the patterns components restate:
 - `.scroll-frame`, inside a host that is a flex column (`display: flex; flex-direction:
   column`): as tall as its content, scrolling inside once the host is held shorter, filling a host
   held taller, and as wide as its content in a shrink-to-fit parent, never wider than the parent.
+  It is positioned, so an absolutely positioned descendant, such as a `.visually-hidden` heading,
+  is placed and clipped inside the frame, and a scroll past its end stays in the frame, moving no
+  outer region nor the page.
 - `.fixed-rows`: a flex column that keeps rows such as a toolbar, a status bar, or an input in
   view around the region that scrolls. As the one child of `main` in a `page-app` page, or of a
   `.scroll-frame`, it is as tall as that host. Each child keeps its own height, and each
@@ -142,7 +145,9 @@ statement after the utilities, before `foundation.motion`.
   The column is as tall as its content, up to the modal dialog's own cap on the viewport. At the
   cap, the body scrolls, the header and actions stay in view, and the dialog itself never scrolls.
   The body's padding of `--focus-reach`, offset by an equal negative margin, keeps a focused
-  control's ring inside the body while its content lines up with the header.
+  control's ring inside the body while its content lines up with the header. The body is
+  positioned, so an absolutely positioned descendant is placed and clipped inside it, and a scroll
+  past its end stays in the body, moving neither the dialog nor the page.
 - A `.dialog-body` whose children include `.scroll-frame` elements, from `utilities.css`, holds a
   modal dialog at its cap and doesn't scroll itself; its frames share equally the height its other
   children leave, and each scrolls inside.
@@ -175,8 +180,11 @@ is named in both entries' layer statement after `foundation.dialog`, before `fou
 No script measures anything.
 
 - `body.page-app`, an application page: one screen, the header row over `main`, exactly the dynamic
-  viewport tall, so the document never scrolls; `main` takes every row the header leaves and is the
-  page's scroll region, with its scrollbar's gutter reserved. `--page-gutter` (by default
+  viewport tall, so the document never scrolls: the root hides its overflow, so nothing scrolls the
+  window. `main` takes every row the header leaves and is the page's scroll region, with its
+  scrollbar's gutter reserved. It is positioned, so an absolutely positioned descendant, such as a
+  `.visually-hidden` heading, is placed and clipped inside `main` and never lengthens the document,
+  and a scroll past `main`'s end stays in `main`. `--page-gutter` (by default
   `--space-m`, set on the body) spaces the inline sides and the block end. `main` is a grid with the
   named column lines `content`, at most 80ch and centered, where every child sits, and `full`, the
   whole width between the gutters, where a page places a child itself (`grid-column: full`). Its

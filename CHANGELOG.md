@@ -6,6 +6,17 @@ All notable changes to `@standards-lab/web-foundation` are documented here. The 
 
 ## [0.5.1] - Unreleased
 
+### Fixed
+
+- `utilities.css`'s `.scroll-frame`, `layout.css`'s `body.page-app > main`, and `dialog.css`'s
+  `.dialog-body` are positioned, so an absolutely positioned descendant, such as a
+  `.visually-hidden` heading, is placed and clipped inside the region. Such a heading at the end
+  of a long region no longer lengthens the document past the viewport.
+- The same three regions contain their scroll: a wheel or swipe past a region's end no longer
+  scrolls the region around it, the dialog, or the page.
+- A `body.page-app` page's root hides its overflow, so nothing scrolls the window, even when
+  content spills past the viewport. `body.page-prose` keeps the document's scroll.
+
 ### Changed
 
 - The repository's tooling takes marathon 0.26.0, chrome-headless-shell 158.0.8127.91, and

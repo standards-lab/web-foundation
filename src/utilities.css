@@ -66,13 +66,18 @@
      column): as tall as its content, and once the host's block size is held below that, as tall
      as the host, scrolling inside; held taller, it fills the host, its content at the top. In a
      shrink-to-fit parent it is as wide as its content up to the parent's width, and a longer line
-     scrolls rather than widen it. The frame's border and padding are the consumer's. */
+     scrolls rather than widen it. It is positioned, so an absolutely positioned descendant, a
+     .visually-hidden heading among them, is placed and clipped inside it, and a scroll past its end
+     stays in it, moving no outer region nor the page. The frame's border and padding are the
+     consumer's. */
   .scroll-frame {
+    position: relative;
     flex: 1 1 auto;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     align-content: start;
     overflow: auto;
+    overscroll-behavior: contain;
   }
 
   /* The fixed rows around a workspace's scrolling region: a flex column as tall as its host when

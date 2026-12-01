@@ -81,7 +81,14 @@ interface Column {
   scrolls: boolean;
   header: Edges;
   form: (Edges & { display: string }) | null;
-  body: Edges & { content: number; left: number; spare: number; scrolls: boolean };
+  body: Edges & {
+    content: number;
+    left: number;
+    spare: number;
+    scrolls: boolean;
+    placed: boolean;
+    overscroll: string;
+  };
   actions: Edges & { width: number; buttons: Box[] };
   frames: { height: number; scrolls: boolean }[];
   focus: { edge: number; room: number } | null;

@@ -7,10 +7,13 @@
  * A page chooses one of two page types by the body's class, and a page with neither keeps the
  * flow the elements layer leaves it, its layout its own:
  * - body.page-app, an application page, a workspace rather than an article: one screen, the header
- *   row over main, exactly the dynamic viewport tall, so the document never scrolls; main takes
- *   every row the header leaves and is the page's one scroll region, its scrollbar's gutter held
- *   whether or not its content overflows. One gutter, --page-gutter, spaces the inline sides and
- *   the block end alike, so main ends a gutter above the viewport's foot, its every edge in view.
+ *   row over main, exactly the dynamic viewport tall, so the document never scrolls: the root
+ *   hides its overflow, so nothing scrolls the window. Main takes every row the header leaves and
+ *   is the page's one scroll region, its scrollbar's gutter held whether or not its content
+ *   overflows. Main is positioned, so an absolutely positioned descendant, a .visually-hidden
+ *   heading among them, is placed and clipped inside it, and a scroll past main's end stays in
+ *   it. One gutter, --page-gutter, spaces the inline sides and the block end alike, so main ends
+ *   a gutter above the viewport's foot, its every edge in view.
  *   Main is a grid of named column lines: content, the reading width, at most 80ch and centered
  *   between two equal side tracks, and full, the content and both sides, the whole width between
  *   the gutters. Every child of main sits on content; a page places a child on full itself,
@@ -59,6 +62,10 @@
     margin-inline-start: auto;
   }
 
+  :root:has(> body.page-app) {
+    overflow: hidden;
+  }
+
   body.page-app {
     display: grid;
     grid-template-rows: auto 1fr;
@@ -67,6 +74,7 @@
   }
 
   body.page-app > main {
+    position: relative;
     display: grid;
     grid-template-columns:
       [full-start] minmax(0, 1fr)
@@ -75,6 +83,7 @@
       [full-end];
     align-content: start;
     overflow: auto;
+    overscroll-behavior: contain;
     scrollbar-gutter: stable;
   }
 

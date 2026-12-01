@@ -70,11 +70,16 @@
   }
 
   /* A dialog's scrolling body: it fills the column's height the rows leave, and scrolls past it.
-     Its padding and scroll padding of --focus-reach keep a focused control's ring inside it, and
-     its negative margin of the same keeps its content in line with the header. */
+     It is positioned, so an absolutely positioned descendant, a .visually-hidden heading among
+     them, is placed and clipped inside it, and a scroll past its end stays in it, moving neither
+     the dialog nor the page. Its padding and scroll padding of --focus-reach keep a focused
+     control's ring inside it, and its negative margin of the same keeps its content in line with
+     the header. */
   .dialog-body {
+    position: relative;
     flex: 1 1 auto;
     overflow: auto;
+    overscroll-behavior: contain;
     padding: var(--focus-reach);
     margin: calc(-1 * var(--focus-reach));
     scroll-padding: var(--focus-reach);

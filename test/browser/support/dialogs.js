@@ -51,6 +51,7 @@ const actions = (...names) =>
 
 const tallBody =
   `<div class="dialog-body" data-part="body">${lines(60)}` +
+  `<h3 class="visually-hidden" data-part="label">Hidden</h3>` +
   `<input aria-label="Field" data-part="field" />${lines(10)}</div>`;
 
 /** The column dialogs, each a [data-case] element holding a .dialog-body. */
@@ -272,6 +273,8 @@ const column = (root, name) => {
         body.getBoundingClientRect().bottom - body.lastElementChild.getBoundingClientRect().bottom,
       ),
       scrolls: scrolls(body),
+      placed: find(root, name, "label")?.offsetParent === body,
+      overscroll: getComputedStyle(body).overscrollBehaviorBlock,
     },
     actions: {
       ...edge(bar.getBoundingClientRect()),
