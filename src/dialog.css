@@ -55,8 +55,8 @@
   }
 
   /* An open dialog holding a .dialog-body, and the form wrapping that body, are flex columns. The
-     form shrinks with the dialog and fills it when the dialog is held; the header's --space-m is
-     the one step above it. */
+     form shrinks with the dialog, fills it when the dialog is held, and sits --space-m under the
+     header, the header's own step. */
   dialog[open]:has(> .dialog-body, > form > .dialog-body),
   dialog[open] > form:has(> .dialog-body) {
     display: flex;

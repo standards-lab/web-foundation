@@ -1,6 +1,7 @@
 /*
  * The foundation's utilities sheet: scroll, table, list, text, frame, fixed-rows, cell, row, quiet
- * type and hidden-label classes. Self-layered and importing nothing, so a shadow root adopts it alone.
+ * type and hidden-label classes. Self-layered and importing nothing, so a shadow root adopts it
+ * alone.
  */
 
 @layer foundation.utilities {

@@ -56,7 +56,6 @@ const box = (element) => {
   return { left: round(r.left), top: round(r.top), right: round(r.right), bottom: round(r.bottom) };
 };
 
-/** The box main's content lays out in: main less its scrollbar's gutter at either end. */
 const region = (element) => {
   const r = box(element);
   const inline = element.offsetWidth - element.clientWidth;
@@ -67,33 +66,37 @@ const region = (element) => {
 const part = (name) => document.querySelector(`[data-part="${name}"]`);
 const parts = (name) => [...document.querySelectorAll(`[data-part="${name}"]`)];
 
-function page(type) {
+function under(type, read) {
   const { classList } = document.body;
   const before = TYPES.filter((t) => classList.contains(t));
   classList.remove(...TYPES);
   classList.add(type);
-  const root = document.documentElement;
-  const out = {
-    viewport: { width: root.clientWidth, height: root.clientHeight },
-    scroll: { width: root.scrollWidth, height: root.scrollHeight },
-    body: box(document.body),
-    header: box(part("header")),
-    title: box(part("title")),
-    actions: box(part("actions")),
-    buttons: parts("button").map(box),
-    main: box(part("main")),
-    region: region(part("main")),
-    heading: box(part("heading")),
-    lede: box(part("lede")),
-    sections: parts("section").map(box),
-    full: box(part("full")),
-  };
+  const out = read();
   classList.remove(type);
   classList.add(...before);
   return out;
 }
 
-/** The crowded header's actions: more glyph buttons than a 390px header holds on one line. */
+const page = (type) =>
+  under(type, () => {
+    const root = document.documentElement;
+    return {
+      viewport: { width: root.clientWidth, height: root.clientHeight },
+      scroll: { width: root.scrollWidth, height: root.scrollHeight },
+      body: box(document.body),
+      header: box(part("header")),
+      title: box(part("title")),
+      actions: box(part("actions")),
+      buttons: parts("button").map(box),
+      main: box(part("main")),
+      region: region(part("main")),
+      heading: box(part("heading")),
+      lede: box(part("lede")),
+      sections: parts("section").map(box),
+      full: box(part("full")),
+    };
+  });
+
 const CROWD = Array.from({ length: 8 }, (_, i) => glyphButton(`Action ${i + 1}`, `${i + 1}`)).join(
   "",
 );
@@ -105,39 +108,33 @@ function crowded(type) {
   return out;
 }
 
-/** The tall content: a block in main twice the viewport's height. */
 const TALL = `<div data-part="tall" style="block-size: 200vh"></div>`;
 
-function tall(type) {
-  const { classList } = document.body;
-  const before = TYPES.filter((t) => classList.contains(t));
-  classList.remove(...TYPES);
-  classList.add(type);
-  const main = part("main");
-  main.insertAdjacentHTML("beforeend", TALL);
-  const root = document.documentElement;
-  const to = (top) => {
-    for (const scroller of [main, root]) scroller.scrollTo({ top, behavior: "instant" });
-  };
-  to(1e6);
-  const out = {
-    viewport: { width: root.clientWidth, height: root.clientHeight },
-    scroll: { width: root.scrollWidth, height: root.scrollHeight },
-    scrolled: { document: root.scrollTop, main: main.scrollTop },
-    main: { scroll: main.scrollHeight, client: main.clientHeight },
-    header: box(part("header")),
-  };
-  to(0);
-  part("tall").remove();
-  classList.remove(type);
-  classList.add(...before);
-  return out;
-}
+const tall = (type) =>
+  under(type, () => {
+    const main = part("main");
+    main.insertAdjacentHTML("beforeend", TALL);
+    const root = document.documentElement;
+    const to = (top) => {
+      for (const scroller of [main, root]) scroller.scrollTo({ top, behavior: "instant" });
+    };
+    to(1e6);
+    const out = {
+      viewport: { width: root.clientWidth, height: root.clientHeight },
+      scroll: { width: root.scrollWidth, height: root.scrollHeight },
+      scrolled: { document: root.scrollTop, main: main.scrollTop },
+      main: { scroll: main.scrollHeight, client: main.clientHeight },
+      header: box(part("header")),
+    };
+    to(0);
+    part("tall").remove();
+    return out;
+  });
 
-/** The fixed-rows cases, each main's whole content in a page-app page. */
 const ROW = (name) => `<div data-part="${name}">${name}</div>`;
 const FRAME = (size) =>
   `<div class="scroll-frame" data-part="frame"><div style="block-size: ${size}"></div></div>`;
+/** The fixed-rows cases, each main's whole content in a page-app page. */
 export const ROWS = {
   one: `<div class="fixed-rows" data-part="rows">${ROW("toolbar")}${FRAME("200vh")}${ROW("foot")}</div>`,
   two:
@@ -156,46 +153,41 @@ const scroller = (element) => ({
   client: element.clientHeight,
 });
 
-function rows(markup) {
-  const { classList } = document.body;
-  const before = TYPES.filter((t) => classList.contains(t));
-  classList.remove(...TYPES);
-  classList.add("page-app");
-  const main = part("main");
-  const held = main.innerHTML;
-  main.innerHTML = markup;
-  const root = document.documentElement;
-  const frames = parts("frame");
-  const to = (top) => {
-    for (const element of [...frames, main, root]) element.scrollTo({ top, behavior: "instant" });
-  };
-  to(1e6);
-  const out = {
-    viewport: { width: root.clientWidth, height: root.clientHeight },
-    scroll: { width: root.scrollWidth, height: root.scrollHeight },
-    scrolled: {
-      document: root.scrollTop,
-      main: main.scrollTop,
-      frames: frames.map((frame) => frame.scrollTop),
-    },
-    main: { ...scroller(main), region: region(main) },
-    rows: box(part("rows")),
-    toolbar: box(part("toolbar")),
-    foot: box(part("foot")),
-    frames: frames.map(scroller),
-    ...(part("inner") && {
-      outer: scroller(part("outer")),
-      inner: box(part("inner")),
-      bar: box(part("bar")),
-      status: box(part("status")),
-    }),
-  };
-  to(0);
-  main.innerHTML = held;
-  classList.remove("page-app");
-  classList.add(...before);
-  return out;
-}
+const rows = (markup) =>
+  under("page-app", () => {
+    const main = part("main");
+    const held = main.innerHTML;
+    main.innerHTML = markup;
+    const root = document.documentElement;
+    const frames = parts("frame");
+    const to = (top) => {
+      for (const element of [...frames, main, root]) element.scrollTo({ top, behavior: "instant" });
+    };
+    to(1e6);
+    const out = {
+      viewport: { width: root.clientWidth, height: root.clientHeight },
+      scroll: { width: root.scrollWidth, height: root.scrollHeight },
+      scrolled: {
+        document: root.scrollTop,
+        main: main.scrollTop,
+        frames: frames.map((frame) => frame.scrollTop),
+      },
+      main: { ...scroller(main), region: region(main) },
+      rows: box(part("rows")),
+      toolbar: box(part("toolbar")),
+      foot: box(part("foot")),
+      frames: frames.map(scroller),
+      ...(part("inner") && {
+        outer: scroller(part("outer")),
+        inner: box(part("inner")),
+        bar: box(part("bar")),
+        status: box(part("status")),
+      }),
+    };
+    to(0);
+    main.innerHTML = held;
+    return out;
+  });
 
 /**
  * Each page type's geometry, by type; each with a crowded header under crowded; each with tall
