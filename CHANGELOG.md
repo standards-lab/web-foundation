@@ -4,7 +4,11 @@ All notable changes to `@standards-lab/web-foundation` are documented here. The 
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the package adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [0.5.1] - Unreleased
+## [0.5.1] - 2026-12-01
+
+This patch release fixes the scroll regions 0.5.0 added: a hidden element inside one no longer
+stretches the document, a scroll past a region's end stays in the region, and a `body.page-app`
+page's window no longer scrolls.
 
 ### Fixed
 
