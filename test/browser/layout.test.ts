@@ -42,6 +42,24 @@ interface Tall {
   main: { scroll: number; client: number };
   header: Box;
 }
+interface Scroller extends Box {
+  scroll: number;
+  client: number;
+}
+interface Rows {
+  viewport: { width: number; height: number };
+  scroll: { width: number; height: number };
+  scrolled: { document: number; main: number; frames: number[] };
+  main: Scroller & { region: Box };
+  rows: Box;
+  toolbar: Box;
+  foot: Box;
+  frames: Scroller[];
+  outer?: Scroller;
+  inner?: Box;
+  bar?: Box;
+  status?: Box;
+}
 interface Measured {
   tokens: {
     m: number;
@@ -56,6 +74,7 @@ interface Measured {
   "page-prose": Laid;
   crowded: { "page-app": Laid; "page-prose": Laid };
   tall: { "page-app": Tall; "page-prose": Tall };
+  rows: { one: Rows; two: Rows; short: Rows; nested: Rows };
 }
 interface Drop {
   selector: string;
@@ -86,6 +105,26 @@ function onContent(laid: Laid, box: Box, ch80: number, name: string) {
   const width = Math.min(ch80, region.right - region.left);
   assert.equal(box.right - box.left, width, `${name} isn't the content's width`);
   assert.equal(box.left - region.left, region.right - box.right, `${name} isn't centered`);
+}
+
+function heldRows(rows: Rows) {
+  const { viewport, scroll, scrolled, main } = rows;
+  assert.deepEqual(scroll, viewport, "the document scrolls");
+  assert.deepEqual([scrolled.document, scrolled.main], [0, 0], "the document or main scrolled");
+  assert.equal(main.scroll, main.client, "main's content passes its foot");
+  assert.deepEqual(
+    [rows.rows.top, rows.rows.bottom],
+    [main.top, main.bottom],
+    "the rows don't fill main",
+  );
+  assert.equal(rows.toolbar.top, main.top, "the toolbar isn't at main's top");
+  assert.equal(rows.foot.bottom, main.bottom, "the foot isn't at main's foot");
+  assert.ok(main.bottom <= viewport.height, "the foot is past the viewport");
+}
+
+function scrolls(frame: Scroller, scrolled: number, name: string) {
+  assert.ok(frame.scroll > frame.client, `${name} doesn't scroll`);
+  assert.equal(scrolled, frame.scroll - frame.client, `${name} doesn't scroll to its end`);
 }
 
 function headerRow(laid: Laid, gutter: number) {
@@ -199,6 +238,51 @@ describe("foundation page layout", () => {
       assert.ok(main.scroll > main.client, "main's content doesn't pass its foot");
       assert.equal(scrolled.main, main.scroll - main.client, "main doesn't scroll to its end");
       assert.deepEqual(header, app.header, "the header moved as main scrolled");
+    });
+
+    test(`at ${at}, a .fixed-rows, main's one child, fills main: its rows stay in view and its frame scrolls`, () => {
+      const { one } = measured().rows;
+      heldRows(one);
+      const [frame] = one.frames;
+      assert.deepEqual([frame.top, frame.bottom], [one.toolbar.bottom, one.foot.top]);
+      scrolls(frame, one.scrolled.frames[0], "the frame");
+    });
+
+    test(`at ${at}, two frames in a .fixed-rows share the height its rows leave, equally`, () => {
+      const { two } = measured().rows;
+      heldRows(two);
+      const [first, second] = two.frames;
+      assert.deepEqual(
+        [first.top, first.bottom, second.bottom],
+        [two.toolbar.bottom, second.top, two.foot.top],
+        "the frames don't take the rest between the rows",
+      );
+      assert.equal(first.bottom - first.top, second.bottom - second.top, "the shares differ");
+      two.frames.forEach((frame, i) => scrolls(frame, two.scrolled.frames[i], `frame ${i + 1}`));
+    });
+
+    test(`at ${at}, a .fixed-rows with short content fills main, its foot at main's foot`, () => {
+      const { short } = measured().rows;
+      heldRows(short);
+      const [frame] = short.frames;
+      assert.deepEqual([frame.top, frame.bottom], [short.toolbar.bottom, short.foot.top]);
+      assert.equal(frame.scroll, frame.client, "the short frame scrolls");
+    });
+
+    test(`at ${at}, a .fixed-rows nested in a .scroll-frame fills that frame, and its own frame scrolls`, () => {
+      const { nested } = measured().rows;
+      heldRows(nested);
+      const { outer, inner, bar, status } = nested as Required<Rows>;
+      assert.deepEqual([outer.top, outer.bottom], [nested.toolbar.bottom, nested.foot.top]);
+      assert.equal(outer.scroll, outer.client, "the outer frame scrolls");
+      const { left, top, right, bottom } = outer;
+      assert.deepEqual(inner, { left, top, right, bottom }, "the nested rows don't fill the frame");
+      const [frame] = nested.frames;
+      assert.deepEqual(
+        [bar.top, frame.top, frame.bottom, status.bottom],
+        [inner.top, bar.bottom, status.top, inner.bottom],
+      );
+      scrolls(frame, nested.scrolled.frames[0], "the inner frame");
     });
 
     test(`at ${at}, the reading page with tall content scrolls the document, as it is`, () => {

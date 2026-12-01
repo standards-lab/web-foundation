@@ -100,6 +100,10 @@ table classes the patterns components restate:
 - `.scroll-frame`, inside a host that is a flex column (`display: flex; flex-direction:
   column`): as tall as its content, scrolling inside once the host is held shorter, filling a host
   held taller, and as wide as its content in a shrink-to-fit parent, never wider than the parent.
+- `.fixed-rows`: a flex column of fixed rows around the region that scrolls, a toolbar, a status
+  bar, an input, as tall as its host when it is the host's one child: `main` in a `page-app` page
+  or a `.scroll-frame`. Each child keeps its own height, and each `.scroll-frame` child takes an
+  equal share of the height the others leave and scrolls inside it. Its spacing is the consumer's.
 - `.alternatives`: a cell as wide as its widest child, each stacked in one place; a child marked
   `aria-hidden="true"` keeps its space but isn't shown.
 - `.head-row` around `.head-name` and `.head-end`: the name grows to its own width, the label sits
@@ -146,9 +150,10 @@ No script measures anything.
   `--space-m`, set on the body) spaces the inline sides and the block end. `main` is a grid with
   the named column lines `content`, at most 80ch and centered, where every child sits, and `full`,
   the whole width between the gutters, where a page places a child itself (`grid-column: full`).
-  Its rows pack at the top, and what passes its foot scrolls in `main`; a page whose workspace
-  takes the rest sets `grid-template-rows: auto minmax(0, 1fr)` on `main`, holding the workspace
-  to `main`'s height.
+  Its rows pack at the top, and what passes its foot scrolls in `main`. A `main` whose one child
+  is a `.fixed-rows` holds it to `main`'s height, so its rows stay in view and its frames scroll;
+  a page whose workspace is some other child that takes the rest sets
+  `grid-template-rows: auto minmax(0, 1fr)` on `main`, holding the workspace to `main`'s height.
 - `body.page-prose`, a reading page: `main` an 80ch column centered inside the gutters, its
   sections `--space-xl` apart, with `--space-2xl` below it.
 - In both, `body > header` is a row: the page's name or nav at the inline start and a

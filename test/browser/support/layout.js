@@ -134,9 +134,73 @@ function tall(type) {
   return out;
 }
 
+/** The fixed-rows cases, each main's whole content in a page-app page. */
+const ROW = (name) => `<div data-part="${name}">${name}</div>`;
+const FRAME = (size) =>
+  `<div class="scroll-frame" data-part="frame"><div style="block-size: ${size}"></div></div>`;
+export const ROWS = {
+  one: `<div class="fixed-rows" data-part="rows">${ROW("toolbar")}${FRAME("200vh")}${ROW("foot")}</div>`,
+  two:
+    `<div class="fixed-rows" data-part="rows">${ROW("toolbar")}${FRAME("200vh")}` +
+    `${FRAME("100vh")}${ROW("foot")}</div>`,
+  short: `<div class="fixed-rows" data-part="rows">${ROW("toolbar")}${FRAME("1lh")}${ROW("foot")}</div>`,
+  nested:
+    `<div class="fixed-rows" data-part="rows">${ROW("toolbar")}` +
+    `<div class="scroll-frame" data-part="outer"><div class="fixed-rows" data-part="inner">` +
+    `${ROW("bar")}${FRAME("200vh")}${ROW("status")}</div></div>${ROW("foot")}</div>`,
+};
+
+const scroller = (element) => ({
+  ...box(element),
+  scroll: element.scrollHeight,
+  client: element.clientHeight,
+});
+
+function rows(markup) {
+  const { classList } = document.body;
+  const before = TYPES.filter((t) => classList.contains(t));
+  classList.remove(...TYPES);
+  classList.add("page-app");
+  const main = part("main");
+  const held = main.innerHTML;
+  main.innerHTML = markup;
+  const root = document.documentElement;
+  const frames = parts("frame");
+  const to = (top) => {
+    for (const element of [...frames, main, root]) element.scrollTo({ top, behavior: "instant" });
+  };
+  to(1e6);
+  const out = {
+    viewport: { width: root.clientWidth, height: root.clientHeight },
+    scroll: { width: root.scrollWidth, height: root.scrollHeight },
+    scrolled: {
+      document: root.scrollTop,
+      main: main.scrollTop,
+      frames: frames.map((frame) => frame.scrollTop),
+    },
+    main: { ...scroller(main), region: region(main) },
+    rows: box(part("rows")),
+    toolbar: box(part("toolbar")),
+    foot: box(part("foot")),
+    frames: frames.map(scroller),
+    ...(part("inner") && {
+      outer: scroller(part("outer")),
+      inner: box(part("inner")),
+      bar: box(part("bar")),
+      status: box(part("status")),
+    }),
+  };
+  to(0);
+  main.innerHTML = held;
+  classList.remove("page-app");
+  classList.add(...before);
+  return out;
+}
+
 /**
  * Each page type's geometry, by type; each with a crowded header under crowded; each with tall
- * content, scrolled to its end, under tall; and the tokens the probe reads, in px.
+ * content, scrolled to its end, under tall; each fixed-rows case, its frames scrolled to their
+ * end, under rows; and the tokens the probe reads, in px.
  */
 export function measure() {
   const probe = part("probe");
@@ -154,6 +218,7 @@ export function measure() {
     ...Object.fromEntries(TYPES.map((type) => [type, page(type)])),
     crowded: Object.fromEntries(TYPES.map((type) => [type, crowded(type)])),
     tall: Object.fromEntries(TYPES.map((type) => [type, tall(type)])),
+    rows: Object.fromEntries(Object.entries(ROWS).map(([name, markup]) => [name, rows(markup)])),
   };
 }
 

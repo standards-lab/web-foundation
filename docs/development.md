@@ -26,7 +26,8 @@ The example pages, in `examples/`:
 - `utilities.html`: each utility class the foundation adds to v0.7.0's, and the motion sheet.
 - `dialogs.html`: Help and Settings glyph buttons opening a `.dialog-fit` and a `.dialog-wide`
   dialog.
-- `app.html`: an application page, `body.page-app`, its workspace on the full lines.
+- `app.html`: an application page, `body.page-app`, main's one child a `.fixed-rows` on the full
+  lines, its workspace a `.scroll-frame` between a fixed lede and status line.
 - `prose.html`: a reading page, `body.page-prose`.
 
 The application and reading pages take their layout from `layout.css`, each with Help and

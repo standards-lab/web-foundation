@@ -6,6 +6,13 @@ All notable changes to `@standards-lab/web-foundation` are documented here. The 
 
 ## [Unreleased]
 
+### Added
+
+- `utilities.css`'s `.fixed-rows`: a flex column whose children keep their own heights, around
+  `.scroll-frame` children that share the rest equally and scroll inside. As the one child of
+  `layout.css`'s `body.page-app > main`, or of a `.scroll-frame`, it is held to that host's height,
+  so its toolbar, status bar, or input stays in view while its frame scrolls.
+
 ### Changed
 
 - The repository's tooling takes marathon 0.25.0, Node.js 26.14.0, pnpm 12.25.1,

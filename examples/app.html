@@ -15,18 +15,15 @@
     <script type="module" src="../dist/keys.js"></script>
     <style>
       @layer examples {
-        body.page-app > main {
-          grid-template-rows: auto minmax(0, 1fr);
-          row-gap: var(--space-m);
+        .example-rows {
+          grid-column: full;
+          row-gap: var(--space-s);
         }
         .example-workspace {
-          grid-column: full;
-          display: grid;
-          place-items: center;
           border: var(--line-s) solid var(--border);
           border-radius: var(--radius-base);
           background-color: var(--bg-1);
-          color: var(--fg-2);
+          padding: var(--space-xs) var(--space-s);
         }
         .example-keys {
           display: grid;
@@ -101,12 +98,59 @@
       </div>
     </header>
     <main>
-      <p>
-        One screen: the header over main, which takes every row the header leaves and ends a gutter
-        above the viewport's foot. This lede sits on main's content lines, 80ch at most and
-        centered; the workspace below takes the full lines, the whole width between the gutters.
-      </p>
-      <div class="example-workspace">The workspace, on the full lines</div>
+      <div class="fixed-rows example-rows">
+        <p>
+          One screen: the header over main, which takes every row the header leaves and ends a
+          gutter above the viewport's foot. Main's one child is a <code>.fixed-rows</code> on the
+          full lines, filling main: this row and the status line below keep their heights and stay
+          in view, and the workspace between them takes the rest and scrolls inside.
+        </p>
+        <div class="scroll-frame example-workspace">
+          <ol>
+            <li>Entry 1</li>
+            <li>Entry 2</li>
+            <li>Entry 3</li>
+            <li>Entry 4</li>
+            <li>Entry 5</li>
+            <li>Entry 6</li>
+            <li>Entry 7</li>
+            <li>Entry 8</li>
+            <li>Entry 9</li>
+            <li>Entry 10</li>
+            <li>Entry 11</li>
+            <li>Entry 12</li>
+            <li>Entry 13</li>
+            <li>Entry 14</li>
+            <li>Entry 15</li>
+            <li>Entry 16</li>
+            <li>Entry 17</li>
+            <li>Entry 18</li>
+            <li>Entry 19</li>
+            <li>Entry 20</li>
+            <li>Entry 21</li>
+            <li>Entry 22</li>
+            <li>Entry 23</li>
+            <li>Entry 24</li>
+            <li>Entry 25</li>
+            <li>Entry 26</li>
+            <li>Entry 27</li>
+            <li>Entry 28</li>
+            <li>Entry 29</li>
+            <li>Entry 30</li>
+            <li>Entry 31</li>
+            <li>Entry 32</li>
+            <li>Entry 33</li>
+            <li>Entry 34</li>
+            <li>Entry 35</li>
+            <li>Entry 36</li>
+            <li>Entry 37</li>
+            <li>Entry 38</li>
+            <li>Entry 39</li>
+            <li>Entry 40</li>
+          </ol>
+        </div>
+        <p class="status-line" role="status">40 entries</p>
+      </div>
     </main>
     <dialog id="help" class="dialog-fit" aria-labelledby="help-title">
       <header class="dialog-header">

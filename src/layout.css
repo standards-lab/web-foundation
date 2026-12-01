@@ -15,9 +15,10 @@
  *   between two equal side tracks, and full, the content and both sides, the whole width between
  *   the gutters. Every child of main sits on content; a page places a child on full itself,
  *   grid-column: full, in its own layer. Main's rows pack at the top, each as tall as its child,
- *   and what passes main's foot scrolls in main; a page that gives a child the rest of main's
- *   height, as a tool fills the screen, sets main's rows itself, grid-template-rows: auto
- *   minmax(0, 1fr), so the child is held to main's height and scrolls within itself.
+ *   and what passes main's foot scrolls in main. A main whose one child is a .fixed-rows
+ *   (utilities.css) holds it to main's height, so its rows stay in view and its frames scroll
+ *   within it; a page that gives some other child the rest of main's height sets main's rows
+ *   itself, grid-template-rows: auto minmax(0, 1fr), so the child is held to main's height.
  * - body.page-prose, a reading page: main a centered 80ch reading column inside the gutters, its
  *   sections --space-xl apart, and --space-2xl below it, so the page's end isn't flush with the
  *   viewport's foot.
@@ -79,6 +80,10 @@
 
   body.page-app > main > * {
     grid-column: content;
+  }
+
+  body.page-app > main:has(> .fixed-rows:only-child) {
+    grid-template-rows: minmax(0, 1fr);
   }
 
   body.page-prose > main {

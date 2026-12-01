@@ -70,6 +70,9 @@ why they are built as they are.
 - The header's own buttons fit one line at 390px, so the crowded header adds glyph buttons until
   its actions take a line of their own and wrap; the tall content is a block twice the viewport's
   height, each scroller scrolled to its end and back.
+- The fixed-rows cases replace main's content with a `.fixed-rows` as its one child, and in the
+  utilities cases put one in a `.scroll-frame` held to 12 lines. The two frames' content differs
+  in height, so their equal shares show the share isn't their content's.
 - The control height case reads each control's rendered height before setting the token as its
   minimum, which would hold the control to it. A scope's probe must read what the root's reads with
   the scope's profile on the root, so no token keeps the root's values.
