@@ -248,9 +248,9 @@ const column = (root, name) => {
   if (field) {
     const inner = () => body.getBoundingClientRect().top + body.clientTop + body.clientHeight;
     body.scrollTop += field.getBoundingClientRect().bottom - inner();
-    const edge = round(inner() - field.getBoundingClientRect().bottom);
+    const before = round(inner() - field.getBoundingClientRect().bottom);
     field.focus();
-    focus = { edge, room: round(inner() - field.getBoundingClientRect().bottom) };
+    focus = { edge: before, room: round(inner() - field.getBoundingClientRect().bottom) };
     field.blur();
     body.scrollTop = 0;
   }

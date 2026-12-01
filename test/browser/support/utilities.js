@@ -206,18 +206,18 @@ export function measure(root) {
     };
   }
   for (const name of ["rows-two", "rows-short"]) {
+    const host = find(root, name);
     const scroller = (element) => ({
-      ...box(element, find(root, name)),
+      ...box(element, host),
       scrollsDown: element.scrollHeight > element.clientHeight,
     });
-    const frames = [...find(root, name).querySelectorAll('[data-part="frame"]')];
     out[name] = {
-      host: box(find(root, name).firstElementChild, find(root, name)),
+      host: box(host.firstElementChild, host),
       outer: scroller(find(root, name, "outer")),
-      rows: box(find(root, name, "rows"), find(root, name)),
-      bar: box(find(root, name, "bar"), find(root, name)),
-      foot: box(find(root, name, "foot"), find(root, name)),
-      frames: frames.map(scroller),
+      rows: box(find(root, name, "rows"), host),
+      bar: box(find(root, name, "bar"), host),
+      foot: box(find(root, name, "foot"), host),
+      frames: [...host.querySelectorAll('[data-part="frame"]')].map(scroller),
     };
   }
   {
