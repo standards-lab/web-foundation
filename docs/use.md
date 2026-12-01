@@ -140,19 +140,20 @@ page type by its body's class; a page with neither lays itself out. Its layer, `
 is named in both entries' layer statement after `foundation.dialog`, before `foundation.motion`.
 No script measures anything.
 
-- `body.page-app`, an application page: one screen, the header row over `main`, at least the
-  dynamic viewport tall, `main` taking every row the header leaves. `--page-gutter` (by default
+- `body.page-app`, an application page: one screen, the header row over `main`, exactly the
+  dynamic viewport tall, so the document never scrolls; `main` takes every row the header leaves
+  and is the page's scroll region, its scrollbar's gutter held. `--page-gutter` (by default
   `--space-m`, set on the body) spaces the inline sides and the block end. `main` is a grid with
   the named column lines `content`, at most 80ch and centered, where every child sits, and `full`,
   the whole width between the gutters, where a page places a child itself (`grid-column: full`).
-  Its rows pack at the top; a page whose workspace takes the rest sets `grid-template-rows: auto
-  1fr` on `main`.
+  Its rows pack at the top, and what passes its foot scrolls in `main`; a page whose workspace
+  takes the rest sets `grid-template-rows: auto minmax(0, 1fr)` on `main`, holding the workspace
+  to `main`'s height.
 - `body.page-prose`, a reading page: `main` an 80ch column centered inside the gutters, its
   sections `--space-xl` apart, with `--space-2xl` below it.
 - In both, `body > header` is a row: the page's name or nav at the inline start and a
   `.header-actions` group of glyph buttons at the inline end. Where the group doesn't fit beside
-  the name, as at 200% text in a 390px viewport, it takes a line of its own and its buttons wrap,
-  so the page never scrolls sideways.
+  the name, it takes a line of its own and its buttons wrap, so the page never scrolls sideways.
 
 A package outside the foundation adds a profile as a built-in unit does: a sheet that declares
 its facet's tokens in one `:where([data-<attribute>="<name>"])` block inside that facet's layer,

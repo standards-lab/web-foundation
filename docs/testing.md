@@ -64,6 +64,12 @@ why they are built as they are.
 - The layout probe is fixed, so it takes no grid track and no part of the page's scroll size. The
   bars case sets the small viewport shorter than the dynamic one through the protocol, as a phone's
   retracting bars do.
+- The layout probe's tokens are truncated to 1/64 px, as chromium's layout holds a length, so a
+  fluid token at 390px reads as the padding it sets lands. Main's region is its box less the
+  scrollbar's gutter, which chromium sizes in whole pixels.
+- The header's own buttons fit one line at 390px, so the crowded header adds glyph buttons until
+  its actions take a line of their own and wrap; the tall content is a block twice the viewport's
+  height, each scroller scrolled to its end and back.
 - The control height case reads each control's rendered height before setting the token as its
   minimum, which would hold the control to it. A scope's probe must read what the root's reads with
   the scope's profile on the root, so no token keeps the root's values.

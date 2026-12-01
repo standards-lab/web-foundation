@@ -25,6 +25,12 @@ All notable changes to `@standards-lab/web-foundation` are documented here. The 
   and CI and the release's check allow them, in a step before the check, on the Ubuntu runner.
 - The browser tier takes web-tooling 0.2.1, which adds macOS support to `launch()`, unisolated
   there; this repository's development stays Linux-only, its chrome-headless-shell pin linux-x64.
+- `layout.css`'s `body.page-app` is exactly the dynamic viewport tall, not at least, so the
+  document never scrolls: `main` is the page's scroll region, its scrollbar's gutter held, and the
+  header stays in place. A page whose workspace takes the rest of `main` sets
+  `grid-template-rows: auto minmax(0, 1fr)`. `body.page-prose` keeps the document's scroll.
+- The narrow case is 390px with the text at 100%, in the browser tests and the screenshots, in
+  place of 390px with the text at 200%.
 
 ## [0.4.0] - 2026-11-19
 

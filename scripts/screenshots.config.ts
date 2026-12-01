@@ -1,10 +1,10 @@
 // mise run screenshots' capture description, which web-tooling's web-screenshots bin runs: the
 // tools, hooks, utilities (motion running and reduced), dialogs (hint and each dialog, 390px and
-// 1280px), application and reading (390px at 200% text and 1280px), formatters, and color
+// 1280px), application and reading (390px and 1280px), formatters, and color
 // specimen pages, each with page-full.css and its registration module, and the profile's
 // attributes on the root. The bin's flags choose the profiles, pages, schemes, and output.
 
-import { SETTLED, until } from "@standards-lab/web-tooling/browser.js";
+import { until } from "@standards-lab/web-tooling/browser.js";
 import type { Description, DescribedState, Step } from "@standards-lab/web-tooling/screenshots.js";
 
 const FULL_ENTRY = `(async () => {
@@ -86,29 +86,18 @@ const dialogStates = (suffix: string, width: number): DescribedState[] =>
     open,
   }));
 
-const textScale =
-  (scale: number): Step =>
-  async (page) => {
-    await page.cdp("Page.setFontSizes", {
-      fontSizes: { standard: 16 * scale, fixed: 13 * scale },
-    });
-    await page.evaluate(SETTLED);
-  };
-
 const layoutStates = (name: string, caption: string, full: boolean): DescribedState[] => [
   {
     name: `${name}-390px`,
-    caption: `${caption}, 390px, text at 200%`,
+    caption: `${caption}, 390px`,
     viewport: { width: 390, height: 720 },
     full,
-    open: textScale(2),
   },
   {
     name: `${name}-wide`,
     caption: `${caption}, wide`,
     viewport: { width: 1280, height: 720 },
     full,
-    open: textScale(1),
   },
 ];
 

@@ -1,7 +1,8 @@
 // From primer/octicons (@primer/octicons@19.42.0): icons/x-16.svg; MIT, GitHub Inc.
 // The page layout cases' in-page half, imported into test/fixtures/layout.html: it fills the body
-// with a header and main and measures the page's geometry under each page type, as plain JSON for
-// evaluate(); the constants are also read on node.
+// with a header and main and measures the page's geometry under each page type, with main's
+// content as it is and grown past the viewport, as plain JSON for evaluate(); the constants are
+// also read on node.
 // See docs/testing.md
 
 import { declarations } from "./computed-styles.js";
@@ -48,10 +49,19 @@ export function fill() {
 }
 
 const round = (n) => Math.round(n * 64) / 64;
+const unit = (n) => Math.floor(n * 64) / 64;
 
 const box = (element) => {
   const r = element.getBoundingClientRect();
   return { left: round(r.left), top: round(r.top), right: round(r.right), bottom: round(r.bottom) };
+};
+
+/** The box main's content lays out in: main less its scrollbar's gutter at either end. */
+const region = (element) => {
+  const r = box(element);
+  const inline = element.offsetWidth - element.clientWidth;
+  const block = element.offsetHeight - element.clientHeight;
+  return { left: r.left, top: r.top, right: r.right - inline, bottom: r.bottom - block };
 };
 
 const part = (name) => document.querySelector(`[data-part="${name}"]`);
@@ -72,6 +82,7 @@ function page(type) {
     actions: box(part("actions")),
     buttons: parts("button").map(box),
     main: box(part("main")),
+    region: region(part("main")),
     heading: box(part("heading")),
     lede: box(part("lede")),
     sections: parts("section").map(box),
@@ -82,21 +93,67 @@ function page(type) {
   return out;
 }
 
-/** Each page type's geometry, by type, and the tokens the probe reads, in px. */
+/** The crowded header's actions: more glyph buttons than a 390px header holds on one line. */
+const CROWD = Array.from({ length: 8 }, (_, i) => glyphButton(`Action ${i + 1}`, `${i + 1}`)).join(
+  "",
+);
+
+function crowded(type) {
+  part("actions").insertAdjacentHTML("beforeend", CROWD);
+  const out = page(type);
+  for (const button of parts("button").slice(4)) button.remove();
+  return out;
+}
+
+/** The tall content: a block in main twice the viewport's height. */
+const TALL = `<div data-part="tall" style="block-size: 200vh"></div>`;
+
+function tall(type) {
+  const { classList } = document.body;
+  const before = TYPES.filter((t) => classList.contains(t));
+  classList.remove(...TYPES);
+  classList.add(type);
+  const main = part("main");
+  main.insertAdjacentHTML("beforeend", TALL);
+  const root = document.documentElement;
+  const to = (top) => {
+    for (const scroller of [main, root]) scroller.scrollTo({ top, behavior: "instant" });
+  };
+  to(1e6);
+  const out = {
+    viewport: { width: root.clientWidth, height: root.clientHeight },
+    scroll: { width: root.scrollWidth, height: root.scrollHeight },
+    scrolled: { document: root.scrollTop, main: main.scrollTop },
+    main: { scroll: main.scrollHeight, client: main.clientHeight },
+    header: box(part("header")),
+  };
+  to(0);
+  part("tall").remove();
+  classList.remove(type);
+  classList.add(...before);
+  return out;
+}
+
+/**
+ * Each page type's geometry, by type; each with a crowded header under crowded; each with tall
+ * content, scrolled to its end, under tall; and the tokens the probe reads, in px.
+ */
 export function measure() {
   const probe = part("probe");
   const style = getComputedStyle(probe);
   return {
     tokens: {
-      m: parseFloat(style.paddingTop),
-      s: parseFloat(style.paddingRight),
-      "2xs": parseFloat(style.paddingBottom),
-      xl: parseFloat(style.paddingLeft),
-      "2xl": parseFloat(style.marginTop),
+      m: unit(parseFloat(style.paddingTop)),
+      s: unit(parseFloat(style.paddingRight)),
+      "2xs": unit(parseFloat(style.paddingBottom)),
+      xl: unit(parseFloat(style.paddingLeft)),
+      "2xl": unit(parseFloat(style.marginTop)),
       ch80: round(probe.getBoundingClientRect().width),
       dvh: round(probe.getBoundingClientRect().height),
     },
     ...Object.fromEntries(TYPES.map((type) => [type, page(type)])),
+    crowded: Object.fromEntries(TYPES.map((type) => [type, crowded(type)])),
+    tall: Object.fromEntries(TYPES.map((type) => [type, tall(type)])),
   };
 }
 

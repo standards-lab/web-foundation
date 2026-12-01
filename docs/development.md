@@ -36,9 +36,9 @@ loopback address and prints each page's URL; the pages load `dist/`, which the t
 
 `mise run screenshots` captures the tools page, the hooks page, the utilities page with its motion
 held midway and under reduced motion, the dialogs page at 390px and wide with the Help hint shown
-and each dialog open, the application page's screen and the reading page whole at 390px with the
-text at 200% and wide, the formatters page, and the specimen narrowed to the color profile and
-its backup, each light and dark, on `page-full.css`. It runs the `web-screenshots` bin of
+and each dialog open, the application page's screen and the reading page whole at 390px and wide,
+the formatters page, and the specimen narrowed to the color profile and its backup, each light and
+dark, on `page-full.css`. It runs the `web-screenshots` bin of
 [web-tooling](https://github.com/standards-lab/web-tooling), the devDependency the browser tier's
 driver and server also come from, over the capture description in
 `scripts/screenshots.config.ts`, and passes its arguments on. With none it captures the default
