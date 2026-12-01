@@ -19,6 +19,12 @@ The architecture pages that apply, in the architecture repository:
 - `architecture/principles/agent-separation.md`: the agent area in `.agent/`, the task layout in
   `mise-tasks/` and `.agent/mise-tasks/`, the agent profile in `mise.agent.toml`, and
   `MISE_ENV=agent` in the Claude settings' `env`.
+- `architecture/standards/web-elemental/principles/stable-layout.md`: nothing shifts layout, and the
+  no-wrap utilities keep a value from breaking inside itself.
+- `architecture/standards/web-elemental/principles/app-keys.md`: the keys family gives the app the
+  means to bind; the foundation binds no key itself.
+- `architecture/standards/web-elemental/principles/dialog-focus.md`: `dialog.css` styles the
+  focused heading an informational dialog opens on.
 
 ## Design
 
@@ -42,7 +48,7 @@ The architecture pages that apply, in the architecture repository:
   v0.7.0's, and the opt-in `glyph-button.css`, `dialog.css`, `layout.css` and `motion.css`.
   The architect's design review holds its look.
 - A sheet is finished in every profile the baseline carries, light and dark.
-- Focus is always visible, motion is brief and honours reduced motion, and nothing shifts layout.
+- Focus is always visible, and motion is brief and honours reduced motion.
 - Density, alignment, and spacing in the tool sheets come from the tokens, never a literal.
 - A visual change's session brief carries its screenshots per profile (`mise run screenshots
   --all`); the architect's acceptance is the design review, and a passing check alone doesn't ship
@@ -65,7 +71,6 @@ The architecture pages that apply, in the architecture repository:
   the tool sheets stay in it.
 - It declares no runtime dependency: the foundation is the platform alone
   (`architecture/principles/minimal-footprint.md`).
-- The keys family gives the app the means to bind; the foundation binds no key itself.
 - Its releases, `dist/`, and pins follow
   `architecture/standards/web-elemental/principles/packages-and-releases.md`.
 
