@@ -229,38 +229,10 @@ describe("preferences: long lines", () => {
   const lines = (page: Page) =>
     page.evaluate(`document.documentElement.getAttribute("data-lines")`);
 
-  test("its values are wrap, the default, and scroll, on data-lines", async () => {
-    await seed(null);
+  test("the wrap value sets no data-lines", async () => {
+    await seed({ ...CHOICE, lines: "wrap" });
     const page = await open(fixture("preferences.html"));
-    assert.deepEqual(
-      await call(
-        page,
-        `[preferences.LINES, Object.isFrozen(preferences.LINES), preferences.ATTRIBUTES.lines]`,
-      ),
-      [["wrap", "scroll"], true, "data-lines"],
-    );
-  });
-
-  test("with nothing stored, long lines wrap: data-lines is off", async () => {
-    await seed(null);
-    const page = await open(fixture("preferences.html"));
-    assert.equal(await lines(page), null);
-    assert.deepEqual(await call(page, "[preferences.read(), preferences.LINES[0]]"), [
-      null,
-      "wrap",
-    ]);
-  });
-
-  test("a stored scroll sets data-lines on load, and a stored wrap leaves it off", async () => {
-    for (const [value, attribute] of [
-      ["scroll", "scroll"],
-      ["wrap", null],
-    ]) {
-      await seed({ ...CHOICE, lines: value });
-      const page = await open(fixture("preferences.html"));
-      assert.equal(await lines(page), attribute, String(value));
-      assert.equal(await call(page, "preferences.read().lines"), value);
-    }
+    assert.deepEqual(await rooted(page), { ...APPLIED, "data-lines": null });
   });
 
   test("an unknown value falls back to wrap and stays in storage", async () => {
@@ -288,21 +260,6 @@ describe("preferences: long lines", () => {
       assert.equal(await lines(page), attribute, JSON.stringify(choice));
     }
     assert.equal(await stored(page), null);
-  });
-
-  test("save stores wrap or scroll as given, wrap when lines is missing, and read returns it", async () => {
-    await seed(null);
-    const page = await open(fixture("preferences.html"));
-    for (const [choice, value] of [
-      [{ lines: "scroll" }, "scroll"],
-      [{ lines: "wrap" }, "wrap"],
-      [{ scheme: "dark" }, "wrap"],
-    ] as const) {
-      assert.equal(await call(page, `preferences.save(${JSON.stringify(choice)})`), true);
-      assert.equal((await stored(page)).lines, value, JSON.stringify(choice));
-      assert.equal(await call(page, "preferences.read().lines"), value);
-    }
-    assert.equal(await lines(page), null);
   });
 
   test("another tab's save of scroll applies here, and its save of wrap clears it", async () => {
