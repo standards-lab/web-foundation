@@ -2,7 +2,7 @@
 // in localStorage, and followed across tabs, where a cleared choice restores the defaults. A page
 // loads it with blocking="render" after its registration module, so the registry is full when it
 // runs and no default flashes. With nothing stored the root keeps whatever the page wrote on it.
-// A component reads data-lines for its code blocks: off the root, they wrap a long line, and
+// A component reads data-lines for its code blocks: without it, they wrap each long line, so
 // nothing scrolls sideways at any width; at scroll, they keep each line whole and scroll sideways.
 
 import { DEFAULTS, FACETS, profiles } from "./registry.ts";

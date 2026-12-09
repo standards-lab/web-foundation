@@ -7,15 +7,16 @@ All notable changes to `@standards-lab/web-foundation` are documented here. The 
 ## [0.6.0] - 2026-12-09
 
 This minor release adds the reader's long-lines preference: whether a code block wraps a long
-line, the default, or keeps it whole and scrolls sideways.
+line, the default, or keeps the line whole and scrolls sideways.
 
 ### Added
 
-- `preferences.js` adds long lines to the choice: the `lines` key, its values in `LINES`, `wrap`
-  (the default) and `scroll`, and its attribute, `data-lines`, in `ATTRIBUTES`. `apply()` sets
-  `data-lines` only for `scroll`, and leaves it off for `wrap` or a value that isn't one of `LINES`;
-  `save()` fills a missing value with `wrap`; another tab's save applies here as the theme's facets
-  do. A component reads `data-lines` for its code blocks; the foundation's sheets style none by it.
+- `preferences.js` adds long lines to the choice. The choice's `lines` key holds one of `LINES`,
+  `wrap` (the default) or `scroll`, and `ATTRIBUTES` maps it to `data-lines`. `apply()` sets
+  `data-lines` only for `scroll`, and leaves it off for `wrap` or a value not in `LINES`. `save()`
+  stores `wrap` when the choice has no `lines`. Another tab's save applies here, as it does for the
+  theme's facets. A component reads `data-lines` for its code blocks; no foundation sheet styles a
+  code block by it.
 - `examples/theme.html` adds a Long lines control.
 
 ### Changed

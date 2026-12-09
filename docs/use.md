@@ -27,19 +27,23 @@ modules by their `.js` subpaths. The lean entry, `page.css`, carries the default
 - `./*.js`: the modules, with their `.d.ts`: `dom.js`, `registry.js`, `keys.js`,
   `keys-grammar.js`, `register.js`, `register-full.js`, `preferences.js`, `conformance.js`, and
   `format.js`.
-- `./preferences.js`: applies the reader's stored theme choice to the root before first paint and
-  applies each save another tab makes. `read()`, `apply(choice, el)`, and `save(choice)` are a
-  settings UI's to call. A page loads it with `blocking="render"` after its registration modules.
-  A choice holds a profile name per facet, on `data-palette`, `data-space`, and `data-type`; the
-  scheme, one of `SCHEMES` (`system`, the default, `light`, or `dark`), on `data-scheme`; and long
-  lines, one of `LINES` (`wrap`, the default, or `scroll`), on `data-lines`. `ATTRIBUTES` maps each
-  key to its attribute. The default scheme or long-lines value, or one that isn't among the values,
-  leaves its attribute off.
-- `data-lines` is the contract a component reads for its code blocks: off the root, they wrap a
-  long line, so nothing scrolls sideways at any width; at `scroll`, they keep each line whole and
-  scroll sideways. The foundation's sheets style no code block by it: the elements layer sets no
-  `white-space` or `overflow`, and a component's code blocks sit in its shadow root, out of a root
-  attribute selector's reach.
+- `./preferences.js`: applies the reader's stored choice, the theme and the long-lines preference,
+  to the root before first paint, and applies each save another tab makes. `read()`,
+  `apply(choice, el)`, and `save(choice)` are for a settings UI to call. A page loads the module
+  with `blocking="render"` after its registration modules. A choice holds a profile name for each
+  facet, set on `data-palette`, `data-space`, and `data-type`; a scheme from `SCHEMES` (`system`,
+  the default, `light`, or `dark`), set on `data-scheme`; and a long-lines value from `LINES`
+  (`wrap`, the default, or `scroll`), set on `data-lines`. `ATTRIBUTES` maps each key to its
+  attribute. The default scheme or long-lines value, or a value not in its list, leaves the
+  attribute off.
+- `data-lines` is the root attribute a component reads for its code blocks. Without it, the code
+  blocks wrap each long line, so nothing scrolls sideways at any width; at `scroll`, they keep each
+  line whole and scroll sideways. No foundation sheet styles a code block by it: the elements layer
+  sets no `white-space` or `overflow`. A component's code blocks sit in its shadow root, out of
+  reach of a selector on the root's attribute, so the component watches
+  `document.documentElement`'s `data-lines` to follow a change, whether a settings UI makes it on
+  this page or another tab saves it. A caller that saves one preference, such as long lines, merges
+  it into `read()` first, since `save()` fills every missing key with its default.
 - `./keys.js`: the page's keyboard shortcuts. An element with `data-keys` is focused by its keys
   and, unless it is a field, then clicked, and `register(keys, label, handler)` binds a handler and
   returns its removal.
