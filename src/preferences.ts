@@ -2,6 +2,8 @@
 // in localStorage, and followed across tabs, where a cleared choice restores the defaults. A page
 // loads it with blocking="render" after its registration module, so the registry is full when it
 // runs and no default flashes. With nothing stored the root keeps whatever the page wrote on it.
+// A component reads data-lines for its code blocks: off the root, they wrap a long line, and
+// nothing scrolls sideways at any width; at scroll, they keep each line whole and scroll sideways.
 
 import { DEFAULTS, FACETS, profiles } from "./registry.ts";
 import type { Facet } from "./registry.ts";
@@ -9,10 +11,7 @@ import type { Facet } from "./registry.ts";
 /** A key of a choice: each facet, the scheme, and long lines. */
 export type Key = Facet | "scheme" | "lines";
 
-/**
- * A choice as save() stores it: a registered name per facet, system, light, or dark, and wrap or
- * scroll.
- */
+/** A choice as save() stores it: a registered name per facet, one of SCHEMES, and one of LINES. */
 export type Choice = Record<Key, string>;
 
 /** A choice as read() or another page hands it over: any key may be missing or hold anything. */
@@ -33,11 +32,7 @@ export const ATTRIBUTES: Readonly<Record<Key, string>> = Object.freeze({
 /** The scheme's values, system (the default) first. */
 export const SCHEMES: readonly string[] = Object.freeze(["system", "light", "dark"]);
 
-/**
- * Long lines' values, wrap (the default) first. The contract a component reads: with data-lines
- * off the root, its code blocks wrap a long line, and nothing scrolls sideways at any width; with
- * data-lines="scroll", they keep each line whole and scroll sideways.
- */
+/** Long lines' values, wrap (the default) first. */
 export const LINES: readonly string[] = Object.freeze(["wrap", "scroll"]);
 
 const OPTIONS = [
