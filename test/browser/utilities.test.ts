@@ -66,7 +66,21 @@ interface Hidden {
   labelLines?: number;
   hitLabel?: string;
 }
+interface Scrolling {
+  height: number;
+  across: boolean;
+  scrolled: boolean;
+}
+interface Pres {
+  classed: Scrolling;
+  plain: Scrolling;
+}
+interface CodeLines {
+  wrap: Pres;
+  scroll: Pres;
+}
 interface Measured {
+  "code-lines": CodeLines;
   list: { indent: number; step: number; marker: string; blockStep: number };
   nowrap: Wrapping;
   numeric: Wrapping;
@@ -113,6 +127,37 @@ interface AXNode {
 const WITH_MODULE = (body: string) =>
   `import("/test/browser/support/utilities.js").then(async (m) => ${body})`;
 
+const view = (page: Page, width: number) =>
+  page.cdp("Emulation.setDeviceMetricsOverride", {
+    width,
+    height: 720,
+    deviceScaleFactor: 1,
+    mobile: false,
+  });
+
+function wrapsOrScrolls({ wrap, scroll }: CodeLines, where: string) {
+  assert.deepEqual(
+    [wrap.classed.across, wrap.classed.scrolled],
+    [false, false],
+    `${where}: the long line didn't wrap`,
+  );
+  assert.ok(wrap.classed.height > scroll.classed.height, `${where}: the wrapped pre didn't grow`);
+  assert.deepEqual(
+    [scroll.classed.across, scroll.classed.scrolled],
+    [true, true],
+    `${where}: the long line didn't scroll`,
+  );
+}
+
+function plainUntouched({ wrap, scroll }: CodeLines, where: string) {
+  assert.deepEqual(wrap.plain, scroll.plain, `${where}: the preference moved the plain pre`);
+  assert.deepEqual(
+    [wrap.plain.across, wrap.plain.scrolled],
+    [true, false],
+    `${where}: the plain pre lost its own white-space or overflow`,
+  );
+}
+
 const ANIMATIONS = (selector: string) => `(() => {
   const host = document.querySelector("#shadow-host");
   const elements = [document, host.shadowRoot].flatMap((root) => [...root.querySelectorAll("${selector}")]);
@@ -155,6 +200,33 @@ describe("foundation utilities and motion", () => {
 
   test("a shadow root that adopts the sheets alone lays out every case as the page does", () => {
     assert.deepEqual(shadow, light);
+  });
+
+  test(".code-lines wraps a long line, and scrolls it under data-code-lines=scroll on the root or the host", () => {
+    wrapsOrScrolls(light["code-lines"], "page");
+    wrapsOrScrolls(shadow["code-lines"], "shadow root");
+  });
+
+  test(".code-lines at 390px wraps a long line, and scrolls it under scroll, in the page and a shadow root", async () => {
+    await view(page, 390);
+    try {
+      const [narrowLight, narrowShadow]: CodeLines[] = await page.evaluate(
+        WITH_MODULE(
+          `[m.codeLines(document), m.codeLines(document.querySelector("#shadow-host").shadowRoot)]`,
+        ),
+      );
+      wrapsOrScrolls(narrowLight, "page");
+      wrapsOrScrolls(narrowShadow, "shadow root");
+      plainUntouched(narrowLight, "page");
+      plainUntouched(narrowShadow, "shadow root");
+    } finally {
+      await view(page, 1280);
+    }
+  });
+
+  test("a pre without .code-lines keeps its own white-space and overflow under either value", () => {
+    plainUntouched(light["code-lines"], "page");
+    plainUntouched(shadow["code-lines"], "shadow root");
   });
 
   test(".list-bare: no indent, no marker, no step between items, the list's own step kept", () => {

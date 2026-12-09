@@ -11,14 +11,27 @@ const root = join(import.meta.dirname, "../..");
 
 const KEY = "web-foundation.preferences";
 const PREFERENCES = "/dist/preferences.js";
-const CHOICE = { color: "github", space: "compact", type: "sans", scheme: "dark" };
+const CHOICE = {
+  color: "github",
+  space: "compact",
+  type: "sans",
+  scheme: "dark",
+  codeLines: "scroll",
+};
 const APPLIED = {
   "data-palette": "github",
   "data-space": "compact",
   "data-type": "sans",
   "data-scheme": "dark",
+  "data-code-lines": "scroll",
 };
-const NONE = { "data-palette": null, "data-space": null, "data-type": null, "data-scheme": null };
+const NONE = {
+  "data-palette": null,
+  "data-space": null,
+  "data-type": null,
+  "data-scheme": null,
+  "data-code-lines": null,
+};
 
 let server: Server;
 let browser: Browser;
@@ -62,8 +75,9 @@ const stored = (page: Page) =>
   page.evaluate(`JSON.parse(localStorage.getItem(${JSON.stringify(KEY)}))`);
 
 const rooted = (page: Page) =>
-  page.evaluate(`Object.fromEntries(["data-palette", "data-space", "data-type", "data-scheme"]
-    .map((name) => [name, document.documentElement.getAttribute(name)]))`);
+  page.evaluate(`Object.fromEntries(
+    ["data-palette", "data-space", "data-type", "data-scheme", "data-code-lines"]
+      .map((name) => [name, document.documentElement.getAttribute(name)]))`);
 
 const call = (page: Page, body: string) =>
   page.evaluate(`import(${JSON.stringify(PREFERENCES)}).then((preferences) => ${body})`);
@@ -129,7 +143,11 @@ describe("preferences: apply and storage", () => {
   test("a name this page didn't register falls back to its default and stays in storage", async () => {
     await seed(CHOICE);
     const page = await open(fixture("preferences-lean.html"));
-    assert.deepEqual(await rooted(page), { ...NONE, "data-scheme": "dark" });
+    assert.deepEqual(await rooted(page), {
+      ...NONE,
+      "data-scheme": "dark",
+      "data-code-lines": "scroll",
+    });
     assert.deepEqual(await stored(page), CHOICE);
     assert.match(await style(page, "h1", "font-family"), /^ui-monospace/);
   });
@@ -151,7 +169,11 @@ describe("preferences: apply and storage", () => {
     assert.equal(await call(page, `preferences.save(${JSON.stringify(CHOICE)})`), true);
     assert.deepEqual(await rooted(page), NONE);
     const lean = await open(fixture("preferences-lean.html"));
-    assert.deepEqual(await rooted(lean), { ...NONE, "data-scheme": "dark" });
+    assert.deepEqual(await rooted(lean), {
+      ...NONE,
+      "data-scheme": "dark",
+      "data-code-lines": "scroll",
+    });
     await page.goto(fixture("preferences.html"));
     assert.deepEqual(await rooted(page), APPLIED);
   });
@@ -162,6 +184,7 @@ describe("preferences: apply and storage", () => {
     await call(page, `preferences.save({ type: "sans" })`);
     assert.deepEqual(await stored(page), {
       scheme: "system",
+      codeLines: "wrap",
       color: "zen",
       space: "regular",
       type: "sans",
@@ -180,6 +203,7 @@ describe("preferences: apply and storage", () => {
       }`,
     );
     assert.deepEqual(set, [
+      "data-code-lines=scroll",
       "data-palette=github",
       "data-scheme=dark",
       "data-space=compact",
@@ -204,6 +228,59 @@ describe("preferences: apply and storage", () => {
     assert.deepEqual(await rooted(page), NONE);
     assert.deepEqual(await call(page, `[preferences.read(), preferences.save({})]`), [null, false]);
     assert.deepEqual(await page.evaluate("window.errors"), []);
+  });
+});
+
+describe("preferences: code lines", () => {
+  const codeLines = (page: Page) =>
+    page.evaluate(`document.documentElement.getAttribute("data-code-lines")`);
+
+  test("the wrap value sets no data-code-lines", async () => {
+    await seed({ ...CHOICE, codeLines: "wrap" });
+    const page = await open(fixture("preferences.html"));
+    assert.deepEqual(await rooted(page), { ...APPLIED, "data-code-lines": null });
+  });
+
+  test("an unknown value falls back to wrap and stays in storage", async () => {
+    for (const value of ["nowrap", "Scroll", "", 1, true, ["scroll"], { codeLines: "scroll" }]) {
+      const choice = { ...CHOICE, codeLines: value };
+      await seed(choice);
+      const page = await open(fixture("preferences.html"));
+      assert.deepEqual(await rooted(page), { ...APPLIED, "data-code-lines": null }, String(value));
+      assert.deepEqual(await stored(page), choice);
+    }
+  });
+
+  test("apply sets data-code-lines for scroll and clears it for wrap, a missing value, or nothing", async () => {
+    await seed(null);
+    const page = await open(fixture("preferences.html"));
+    for (const [choice, attribute] of [
+      [{ codeLines: "scroll" }, "scroll"],
+      [{ codeLines: "wrap" }, null],
+      [{ codeLines: "scroll" }, "scroll"],
+      [{}, null],
+      [{ codeLines: "scroll" }, "scroll"],
+      [null, null],
+    ] as const) {
+      await call(page, `preferences.apply(${JSON.stringify(choice)})`);
+      assert.equal(await codeLines(page), attribute, JSON.stringify(choice));
+    }
+    assert.equal(await stored(page), null);
+  });
+
+  test("another tab's save of scroll applies here, and its save of wrap clears it", async () => {
+    await seed(null);
+    const saver = await open(fixture("preferences.html"));
+    const page = await open(fixture("preferences.html"));
+    await call(saver, `preferences.save({ codeLines: "scroll" })`);
+    await until(page, `document.documentElement.getAttribute("data-code-lines") === "scroll"`);
+    await call(saver, `preferences.save({ codeLines: "wrap" })`);
+    await until(page, `!document.documentElement.hasAttribute("data-code-lines")`);
+    await call(saver, `preferences.save({ codeLines: "scroll" })`);
+    await until(page, `document.documentElement.getAttribute("data-code-lines") === "scroll"`);
+    await saver.evaluate("localStorage.clear()");
+    await until(page, `!document.documentElement.hasAttribute("data-code-lines")`);
+    assert.equal(await codeLines(saver), null);
   });
 });
 
@@ -255,6 +332,7 @@ describe("preferences: the module", () => {
     const page = await open(fixture("preferences.html"));
     assert.deepEqual(await call(page, "Object.keys(preferences).sort()"), [
       "ATTRIBUTES",
+      "CODE_LINES",
       "KEY",
       "SCHEMES",
       "apply",
@@ -301,6 +379,7 @@ describe("preferences: units and extensions", () => {
         ...NONE,
         "data-palette": color,
         "data-scheme": "dark",
+        "data-code-lines": "scroll",
       });
       assert.equal(await background(page), bg);
     });
@@ -314,27 +393,44 @@ describe("preferences: examples/theme.html", () => {
     await seed(null);
     const page = await open(example());
     const other = await open(example());
+    assert.deepEqual(
+      await page.evaluate(`[...document.querySelector("select[name=codeLines]").options]
+        .map((option) => option.value)`),
+      ["wrap", "scroll"],
+    );
     await choose(page, "color", "github");
     await choose(page, "scheme", "dark");
+    await choose(page, "codeLines", "scroll");
     assert.deepEqual(await rooted(page), {
       "data-palette": "github",
       "data-space": "regular",
       "data-type": "mono",
       "data-scheme": "dark",
+      "data-code-lines": "scroll",
     });
     assert.deepEqual(await stored(page), {
       color: "github",
       scheme: "dark",
       space: "regular",
       type: "mono",
+      codeLines: "scroll",
     });
     await until(other, `document.documentElement.getAttribute("data-palette") === "github"`);
     assert.equal(
       await other.evaluate(`document.querySelector("select[name=color]").value`),
       "github",
     );
+    await until(other, `document.documentElement.getAttribute("data-code-lines") === "scroll"`);
+    assert.equal(
+      await other.evaluate(`document.querySelector("select[name=codeLines]").value`),
+      "scroll",
+    );
     await page.goto(example());
     assert.equal((await rooted(page))["data-palette"], "github");
+    assert.equal(
+      await page.evaluate(`document.querySelector("select[name=codeLines]").value`),
+      "scroll",
+    );
   });
 });
 

@@ -1,7 +1,7 @@
 /*
- * The foundation's utilities sheet: scroll, table, list, text, frame, fixed-rows, cell, row, quiet
- * type and hidden-label classes. Self-layered and importing nothing, so a shadow root adopts it
- * alone.
+ * The foundation's utilities sheet: scroll, code-lines, table, list, text, frame, fixed-rows, cell,
+ * row, quiet type and hidden-label classes. Self-layered and importing nothing, so a shadow root
+ * adopts it alone.
  */
 
 @layer foundation.utilities {
@@ -14,6 +14,22 @@
   .scroll-x {
     overflow-x: auto;
     padding-block-end: var(--space-2xs);
+  }
+
+  /* A code block whose long lines follow the reader's data-code-lines preference: wrapped by
+     default, so nothing scrolls sideways at any width, and at scroll, each line kept whole and
+     scrolling sideways. The preference reaches it from an ancestor carrying the attribute, the root
+     in the page, or from the host of the shadow root it sits in. */
+  .code-lines {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  [data-code-lines="scroll"] .code-lines,
+  :host([data-code-lines="scroll"]) .code-lines {
+    overflow-x: auto;
+    padding-block-end: var(--space-2xs);
+    white-space: pre;
   }
 
   .table-full {

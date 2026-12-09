@@ -33,7 +33,8 @@ lineage is in the workspace's [references catalog](https://github.com/standards-
 - **Opt-in sheets** (built): [glyph-button.css](../src/glyph-button.css),
   [dialog.css](../src/dialog.css), [layout.css](../src/layout.css), [motion.css](../src/motion.css).
 - **Keys** (built): [keys.ts](../src/keys.ts), [keys-grammar.ts](../src/keys-grammar.ts).
-- **Theme preferences** (built): [preferences.ts](../src/preferences.ts).
+- **Theme and code-lines preferences** (built): [preferences.ts](../src/preferences.ts), the
+  code lines read by `.code-lines` in [utilities.css](../src/utilities.css).
 - **Conformance** (built): [conformance.ts](../src/conformance.ts).
 - **Specimen** (built): [specimen.html](../examples/specimen.html),
   [backups/](../examples/backups/).

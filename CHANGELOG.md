@@ -4,6 +4,32 @@ All notable changes to `@standards-lab/web-foundation` are documented here. The 
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the package adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.6.0] - 2026-12-09
+
+This minor release adds the reader's code-lines preference: whether a code block wraps a long
+line, the default, or keeps the line whole and scrolls sideways.
+
+### Added
+
+- `preferences.js` adds the code lines to the choice. The choice's `codeLines` key holds one of
+  `CODE_LINES`, `wrap` (the default) or `scroll`, and `ATTRIBUTES` maps it to `data-code-lines`.
+  `apply()` sets `data-code-lines` only for `scroll`, and leaves it off for `wrap` or a value not in
+  `CODE_LINES`. `save()` stores `wrap` when the choice has no `codeLines`. Another tab's save
+  applies here, as it does for the theme's facets.
+- `utilities.css` adds `.code-lines`, for a `pre` or another code block: it wraps each long line,
+  so nothing scrolls sideways at any width, and under `data-code-lines="scroll"` on an ancestor or
+  on its shadow root's host, it keeps each line whole and scrolls sideways. A code block without
+  the class is unchanged. A component in a shadow root mirrors the root's `data-code-lines` onto
+  its host.
+- `examples/theme.html` adds a Long lines in code blocks control, and a code block it changes.
+
+### Changed
+
+- The repository's tooling takes Node.js 26.15.0, pnpm 12.28.0, shellcheck 0.12.0,
+  chrome-headless-shell 159.0.8154.59, eslint-import-resolver-typescript 4.4.6,
+  eslint-plugin-import-x 4.19.0, Prettier 3.10.2, typescript-eslint 8.75.0, and jdx/mise-action
+  v5.6.0.
+
 ## [0.5.1] - 2026-12-01
 
 This patch release fixes the scroll regions 0.5.0 added: a hidden element inside one no longer
@@ -220,6 +246,7 @@ the default color profile is now GitHub, and `flexoki` and `primer` are gone.
 - Releases by tag: each `v<version>` tag marks a pack commit whose tree is the pack, the build
   included, and whose one parent is main's merge commit; its GitHub release carries the tarball.
 
+[0.6.0]: https://github.com/standards-lab/web-foundation/releases/tag/v0.6.0
 [0.5.1]: https://github.com/standards-lab/web-foundation/releases/tag/v0.5.1
 [0.5.0]: https://github.com/standards-lab/web-foundation/releases/tag/v0.5.0
 [0.4.0]: https://github.com/standards-lab/web-foundation/releases/tag/v0.4.0

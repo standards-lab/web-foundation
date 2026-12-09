@@ -3,8 +3,8 @@
 The native foundation of the standards-lab web client stack: the baseline stylesheets (tokens,
 reset, and elements), the five color role hooks, the profiles for color, space, and type, the tool
 sheets (meta, structure, and utilities), the opt-in sheets for glyph buttons, dialogs, page layout,
-and motion, the DOM helpers, the registry and keys family, the theme preferences, the conformance
-check for profiles, and the formatters, Intl's and JSON's. It is plain CSS and ES modules with
+and motion, the DOM helpers, the registry and keys family, the theme and code-lines preferences,
+the conformance check for profiles, and the formatters, Intl's and JSON's. It is plain CSS and ES modules with
 their type declarations, with no runtime dependency, and is released by git tag. A theme settings
 UI and keyboard help are planned as web-components' `sl-settings` and `sl-shortcuts`; the
 foundation ships `preferences.js` and `bindings()` for them.
@@ -18,9 +18,9 @@ The build lives only in the tag's tree, so the tag installs with no build step, 
 has no scripts. Install it by the tag:
 
 ```
-pnpm add github:standards-lab/web-foundation#v0.5.1
-bun add github:standards-lab/web-foundation#v0.5.1
-npm install --allow-git=root github:standards-lab/web-foundation#v0.5.1
+pnpm add github:standards-lab/web-foundation#v0.6.0
+bun add github:standards-lab/web-foundation#v0.6.0
+npm install --allow-git=root github:standards-lab/web-foundation#v0.6.0
 ```
 
 npm 12 refuses git dependencies unless `--allow-git` allows them; `root` allows the ones the
