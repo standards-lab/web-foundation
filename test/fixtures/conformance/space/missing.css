@@ -1,7 +1,0 @@
-@layer foundation.tokens.space {
-  :where([data-space="missing"]) {
-    --space-base: 1rem;
-    --line-s: 1px;
-    --line-m: 2px;
-  }
-}
