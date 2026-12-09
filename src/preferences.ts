@@ -1,17 +1,18 @@
-// The reader's theme choice and long-lines preference, applied to the root before first paint, kept
+// The reader's theme choice and code-lines preference, applied to the root before first paint, kept
 // in localStorage, and followed across tabs, where a cleared choice restores the defaults. A page
 // loads it with blocking="render" after its registration module, so the registry is full when it
 // runs and no default flashes. With nothing stored the root keeps whatever the page wrote on it.
-// A component reads data-lines for its code blocks: without it, they wrap each long line, so
-// nothing scrolls sideways at any width; at scroll, they keep each line whole and scroll sideways.
+// utilities.css's .code-lines reads data-code-lines: without it, a code block wraps each long line,
+// so nothing scrolls sideways at any width; at scroll, it keeps each line whole and scrolls
+// sideways.
 
 import { DEFAULTS, FACETS, profiles } from "./registry.ts";
 import type { Facet } from "./registry.ts";
 
-/** A key of a choice: each facet, the scheme, and long lines. */
-export type Key = Facet | "scheme" | "lines";
+/** A key of a choice: each facet, the scheme, and long lines in code blocks. */
+export type Key = Facet | "scheme" | "codeLines";
 
-/** A choice as save() stores it: a registered name per facet, one of SCHEMES, and one of LINES. */
+/** A choice as save() stores it: a registered name per facet, a SCHEMES and a CODE_LINES value. */
 export type Choice = Record<Key, string>;
 
 /** A choice as read() or another page hands it over: any key may be missing or hold anything. */
@@ -20,24 +21,24 @@ export type Loose = Partial<Record<Key, unknown>>;
 /** The localStorage key, so every page on an origin shares one choice. */
 export const KEY = "web-foundation.preferences";
 
-/** Each facet's attribute, the scheme's, and long lines'. */
+/** Each facet's attribute, the scheme's, and code lines'. */
 export const ATTRIBUTES: Readonly<Record<Key, string>> = Object.freeze({
   color: "data-palette",
   space: "data-space",
   type: "data-type",
   scheme: "data-scheme",
-  lines: "data-lines",
+  codeLines: "data-code-lines",
 });
 
 /** The scheme's values, system (the default) first. */
 export const SCHEMES: readonly string[] = Object.freeze(["system", "light", "dark"]);
 
-/** Long lines' values, wrap (the default) first. */
-export const LINES: readonly string[] = Object.freeze(["wrap", "scroll"]);
+/** Code lines' values, wrap (the default) first. */
+export const CODE_LINES: readonly string[] = Object.freeze(["wrap", "scroll"]);
 
 const OPTIONS = [
   ["scheme", SCHEMES],
-  ["lines", LINES],
+  ["codeLines", CODE_LINES],
 ] as const;
 
 /** The stored choice, or null when nothing is stored, it isn't a choice, or storage is blocked. */
@@ -53,8 +54,8 @@ export function read(): Loose | null {
 /**
  * Applies the choice to el, the root by default, without saving it. A name this page didn't
  * register removes its facet's attribute, so the facet falls back to its default, and the name
- * stays in storage for the pages that registered it. The default scheme or lines value, or anything
- * not one of their values, leaves data-scheme or data-lines off.
+ * stays in storage for the pages that registered it. The default scheme or code-lines value, or
+ * anything not one of their values, leaves data-scheme or data-code-lines off.
  */
 export function apply(choice: Loose | null, el: Element = document.documentElement): void {
   for (const facet of FACETS) {
@@ -75,7 +76,7 @@ export function apply(choice: Loose | null, el: Element = document.documentEleme
 export function save(choice: Partial<Choice> | null): boolean {
   const stored = {
     scheme: choice?.scheme ?? SCHEMES[0],
-    lines: choice?.lines ?? LINES[0],
+    codeLines: choice?.codeLines ?? CODE_LINES[0],
   } as Choice;
   for (const facet of FACETS) stored[facet] = choice?.[facet] ?? DEFAULTS[facet];
   try {

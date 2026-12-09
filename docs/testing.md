@@ -60,6 +60,10 @@ why they are built as they are.
 - Every case drops each declaration of its sheet in turn and requires the measure to change, so no
   declaration is untested. Layout lengths land on 1/64 px; chromium snaps each padding to 1/64 px
   on its own, so a control's two paddings and the token can part by two of those units.
+- The code-lines case reads whether a pre scrolls by setting its `scrollLeft` and reading it back,
+  since a pre whose overflow is visible still reports a scroll width past its box. It reads the
+  case without `data-code-lines` and again with it on the root element, or on the shadow root's
+  host, so one measure holds both values.
 - The glyphs are inline svgs, 1em a side, as the icons layer draws them.
 - The layout probe is fixed, so it takes no grid track and no part of the page's scroll size. The
   bars case sets the small viewport shorter than the dynamic one through the protocol, as a phone's

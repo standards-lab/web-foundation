@@ -7,6 +7,7 @@ import { declarations } from "./computed-styles.js";
 
 /** The utility classes the foundation adds to v0.7.0's tools. */
 export const ADDED_UTILITIES = [
+  "code-lines",
   "list-bare",
   "text-nowrap",
   "text-numeric",
@@ -53,8 +54,14 @@ const head = (width, name, label) =>
   `<div style="inline-size: ${width}"><div class="head-row"><span class="head-name">${name}</span>` +
   `<span class="head-end text-quiet-xs">${label}</span></div></div>`;
 
+const LONG_LINE = `const id = "${"0123456789abcdef".repeat(16)}"; // one unbroken value`;
+
 /** Every case, each a [data-case] element, its parts [data-part]. */
 export const MARKUP = `
+  <div data-case="code-lines">
+    <pre class="code-lines" data-part="classed">${LONG_LINE}\nreturn id;</pre>
+    <pre data-part="plain">${LONG_LINE}\nreturn id;</pre>
+  </div>
   <div data-case="list">
     <p data-part="before">Before</p>
     <ul class="list-bare" data-part="list"><li>One</li><li>Two</li></ul>
@@ -154,9 +161,36 @@ const textWidth = (element) => {
   return Math.round(width * 64) / 64;
 };
 
+const scrolling = (element) => {
+  element.scrollLeft = 16;
+  const scrolled = element.scrollLeft > 0;
+  element.scrollLeft = 0;
+  return {
+    height: Math.round(element.getBoundingClientRect().height * 64) / 64,
+    across: element.scrollWidth > element.clientWidth,
+    scrolled,
+  };
+};
+
+/** The code-lines case's pres under the root, without data-code-lines and at scroll on its host. */
+export function codeLines(root) {
+  const holder = root.host ?? root.documentElement;
+  const read = () => ({
+    classed: scrolling(find(root, "code-lines", "classed")),
+    plain: scrolling(find(root, "code-lines", "plain")),
+  });
+  const wrap = read();
+  holder.setAttribute("data-code-lines", "scroll");
+  try {
+    return { wrap, scroll: read() };
+  } finally {
+    holder.removeAttribute("data-code-lines");
+  }
+}
+
 /** Every case's geometry under the root, a document or a shadow root holding MARKUP. */
 export function measure(root) {
-  const out = {};
+  const out = { "code-lines": codeLines(root) };
   const line = (element) => parseFloat(getComputedStyle(element).lineHeight);
 
   {

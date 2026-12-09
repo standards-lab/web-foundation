@@ -1,13 +1,13 @@
 // The theme and unit example pages' controls: each select of form[data-choice] lists the names the
-// page registered for its facet, or the scheme's or long lines' values, shows the stored choice,
+// page registered for its facet, or the scheme's or code lines' values, shows the stored choice,
 // and applies and saves a change through preferences.js.
 
-import { apply, LINES, read, save, SCHEMES } from "../dist/preferences.js";
+import { apply, CODE_LINES, read, save, SCHEMES } from "../dist/preferences.js";
 import { DEFAULTS, profiles } from "../dist/registry.js";
 
 const form = document.querySelector("form[data-choice]");
 const selects = [...form.querySelectorAll("select")];
-const VALUES = { scheme: SCHEMES, lines: LINES };
+const VALUES = { scheme: SCHEMES, codeLines: CODE_LINES };
 
 for (const select of selects) {
   const names = VALUES[select.name] ?? profiles(select.name);

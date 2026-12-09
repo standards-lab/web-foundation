@@ -6,18 +6,22 @@ All notable changes to `@standards-lab/web-foundation` are documented here. The 
 
 ## [0.6.0] - 2026-12-09
 
-This minor release adds the reader's long-lines preference: whether a code block wraps a long
+This minor release adds the reader's code-lines preference: whether a code block wraps a long
 line, the default, or keeps the line whole and scrolls sideways.
 
 ### Added
 
-- `preferences.js` adds long lines to the choice. The choice's `lines` key holds one of `LINES`,
-  `wrap` (the default) or `scroll`, and `ATTRIBUTES` maps it to `data-lines`. `apply()` sets
-  `data-lines` only for `scroll`, and leaves it off for `wrap` or a value not in `LINES`. `save()`
-  stores `wrap` when the choice has no `lines`. Another tab's save applies here, as it does for the
-  theme's facets. A component reads `data-lines` for its code blocks; no foundation sheet styles a
-  code block by it.
-- `examples/theme.html` adds a Long lines control.
+- `preferences.js` adds the code lines to the choice. The choice's `codeLines` key holds one of
+  `CODE_LINES`, `wrap` (the default) or `scroll`, and `ATTRIBUTES` maps it to `data-code-lines`.
+  `apply()` sets `data-code-lines` only for `scroll`, and leaves it off for `wrap` or a value not in
+  `CODE_LINES`. `save()` stores `wrap` when the choice has no `codeLines`. Another tab's save
+  applies here, as it does for the theme's facets.
+- `utilities.css` adds `.code-lines`, for a `pre` or another code block: it wraps each long line,
+  so nothing scrolls sideways at any width, and under `data-code-lines="scroll"` on an ancestor or
+  on its shadow root's host, it keeps each line whole and scrolls sideways. A code block without
+  the class is unchanged. A component in a shadow root mirrors the root's `data-code-lines` onto
+  its host.
+- `examples/theme.html` adds a Long lines in code blocks control, and a code block it changes.
 
 ### Changed
 

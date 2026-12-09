@@ -3,7 +3,7 @@
 The native foundation of the standards-lab web client stack: the baseline stylesheets (tokens,
 reset, and elements), the five color role hooks, the profiles for color, space, and type, the tool
 sheets (meta, structure, and utilities), the opt-in sheets for glyph buttons, dialogs, page layout,
-and motion, the DOM helpers, the registry and keys family, the theme and long-lines preferences,
+and motion, the DOM helpers, the registry and keys family, the theme and code-lines preferences,
 the conformance check for profiles, and the formatters, Intl's and JSON's. It is plain CSS and ES modules with
 their type declarations, with no runtime dependency, and is released by git tag. A theme settings
 UI and keyboard help are planned as web-components' `sl-settings` and `sl-shortcuts`; the

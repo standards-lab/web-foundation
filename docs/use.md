@@ -27,23 +27,24 @@ modules by their `.js` subpaths. The lean entry, `page.css`, carries the default
 - `./*.js`: the modules, with their `.d.ts`: `dom.js`, `registry.js`, `keys.js`,
   `keys-grammar.js`, `register.js`, `register-full.js`, `preferences.js`, `conformance.js`, and
   `format.js`.
-- `./preferences.js`: applies the reader's stored choice, the theme and the long-lines preference,
+- `./preferences.js`: applies the reader's stored choice, the theme and the code-lines preference,
   to the root before first paint, and applies each save another tab makes. `read()`,
   `apply(choice, el)`, and `save(choice)` are for a settings UI to call. A page loads the module
   with `blocking="render"` after its registration modules. A choice holds a profile name for each
   facet, set on `data-palette`, `data-space`, and `data-type`; a scheme from `SCHEMES` (`system`,
-  the default, `light`, or `dark`), set on `data-scheme`; and a long-lines value from `LINES`
-  (`wrap`, the default, or `scroll`), set on `data-lines`. `ATTRIBUTES` maps each key to its
-  attribute. The default scheme or long-lines value, or a value not in its list, leaves the
-  attribute off.
-- `data-lines` is the root attribute a component reads for its code blocks. Without it, the code
-  blocks wrap each long line, so nothing scrolls sideways at any width; at `scroll`, they keep each
-  line whole and scroll sideways. No foundation sheet styles a code block by it: the elements layer
-  sets no `white-space` or `overflow`. A component's code blocks sit in its shadow root, out of
-  reach of a selector on the root's attribute, so the component watches
-  `document.documentElement`'s `data-lines` to follow a change, whether a settings UI makes it on
-  this page or another tab saves it. A caller that saves one preference, such as long lines, merges
-  it into `read()` first, since `save()` fills every missing key with its default.
+  the default, `light`, or `dark`), set on `data-scheme`; and, under `codeLines`, a value from
+  `CODE_LINES` (`wrap`, the default, or `scroll`), set on `data-code-lines`. `ATTRIBUTES` maps each
+  key to its attribute. The default scheme or code-lines value, or a value not in its list, leaves
+  the attribute off.
+- `data-code-lines` is the root attribute that `utilities.css`'s `.code-lines` reads: without it,
+  a code block with the class wraps each long line, so nothing scrolls sideways at any width; at
+  `scroll`, it keeps each line whole and scrolls sideways. A code block without the class is
+  untouched: the elements layer sets no `white-space` or `overflow`. A component's code blocks sit
+  in its shadow root, out of reach of a selector on the root's attribute, so the component adopts
+  `utilities.css`, mirrors `document.documentElement`'s `data-code-lines` onto its host, and
+  watches the root's attribute to follow a change, whether a settings UI makes it on this page or
+  another tab saves it. A caller that saves one preference, such as the code lines, merges it into
+  `read()` first, since `save()` fills every missing key with its default.
 - `./keys.js`: the page's keyboard shortcuts. An element with `data-keys` is focused by its keys
   and, unless it is a field, then clicked, and `register(keys, label, handler)` binds a handler and
   returns its removal.
@@ -106,6 +107,11 @@ The elements sheet keeps spike-html-design v0.7.0's look for native elements but
 `utilities.css`, which both entries import and a shadow root adopts alone, adds to the scroll and
 table classes the patterns components restate:
 
+- `.code-lines`, on a `pre` or another code block: long lines follow the reader's code-lines
+  preference. By default each wraps, breaking an unbroken value anywhere, so nothing scrolls
+  sideways at any width. Under `data-code-lines="scroll"` on an ancestor, the root in the page, or
+  on the host of the shadow root the block sits in, each line is kept whole and the block scrolls
+  sideways, with the room `.scroll-x` leaves for the scrollbar.
 - `.list-bare`: a list of items, with no markers, no indent, and no step between items.
 - `.text-nowrap` keeps a value on one line; `.text-numeric` also gives its digits one width.
 - `.text-break`: an unbroken value, an id or a path, that moves to the next line whole and breaks
@@ -222,7 +228,7 @@ its facet's tokens in one `:where([data-<attribute>="<name>"])` block inside tha
 
 Every page on an origin shares what the foundation stores, under these `localStorage` keys:
 
-- `web-foundation.preferences`: the reader's theme choice and long-lines preference,
+- `web-foundation.preferences`: the reader's theme choice and code-lines preference,
   `preferences.js`'s exported `KEY`.
 - `web-foundation.keys`: the reader's keys settings, the off switch for character keys and the
   wait between the presses of a sequence.

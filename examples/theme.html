@@ -31,15 +31,17 @@
           <select id="type" name="type"></select>
         </div>
         <div class="field">
-          <label for="lines">Long lines</label>
-          <select id="lines" name="lines"></select>
+          <label for="codeLines">Long lines in code blocks</label>
+          <select id="codeLines" name="codeLines"></select>
         </div>
       </form>
       <p>
-        Pick a color profile, a scheme, a space, a type, and whether long lines wrap or scroll:
-        each change applies at once and is kept. Reload, or open this page in a second tab, to see
-        the choice kept.
+        Pick a color profile, a scheme, a space, a type, and whether long lines in code blocks wrap
+        or scroll: each change applies at once and is kept. Reload, or open this page in a second
+        tab, to see the choice kept.
       </p>
+      <pre class="code-lines"><code>const release = await fetch("https://example.com/api/repositories/web-foundation/releases/tags/v0.6.0?include=assets,notes,reactions,contributors");
+const { name, assets } = await release.json();</code></pre>
       <p>
         <a class="button" href="#color">A link button</a>
         <button class="button-blue" type="button">Deploy</button>
