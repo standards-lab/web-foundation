@@ -172,7 +172,7 @@ const scrolling = (element) => {
   };
 };
 
-/** The code-lines case's pres under the root, without data-code-lines and at scroll on its host. */
+/** The code-lines case's pres under the root, wrapping and at scroll on its root element or host. */
 export function codeLines(root) {
   const holder = root.host ?? root.documentElement;
   const read = () => ({
