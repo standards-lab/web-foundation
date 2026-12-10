@@ -4,6 +4,12 @@ All notable changes to `@standards-lab/web-foundation` are documented here. The 
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the package adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+- The repository's tooling takes marathon 0.27.0 and `@types/node` 26.6.12.
+
 ## [0.6.0] - 2026-12-09
 
 This minor release adds the reader's code-lines preference: whether a code block wraps a long
