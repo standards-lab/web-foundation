@@ -8,7 +8,7 @@ All notable changes to `@standards-lab/web-foundation` are documented here. The 
 
 ### Changed
 
-- The repository's tooling takes marathon 0.27.0 and `@types/node` 26.6.12.
+- The repository's tooling takes marathon 0.27.0, `@types/node` 26.6.12, and `eslint-plugin-import-x` 4.19.1.
 
 ## [0.6.0] - 2026-12-09
 
