@@ -8,7 +8,11 @@ All notable changes to `@standards-lab/web-foundation` are documented here. The 
 
 ### Changed
 
-- The repository's tooling takes marathon 0.27.0, `@types/node` 26.6.12, and `eslint-plugin-import-x` 4.19.1.
+- The repository's tooling takes marathon 0.27.0, pnpm 12.29.0, `@types/node` 26.6.12, and
+  eslint-plugin-import-x 4.20.0.
+- `pnpm-lock.yaml` takes cross-spawn 7.1.2 and minimatch 11.0.12, which clear the advisories
+  published against 7.0.6 and 11.0.9. Only ESLint's tooling depends on either package, so neither
+  reaches a consumer.
 
 ## [0.6.0] - 2026-12-09
 
